@@ -8,6 +8,7 @@ function stubFetch(
   failMetrics = false,
   oneFailed = false,
   commitBody: unknown = { total_count: 0 },
+  repoPages?: readonly unknown[],
 ) {
   vi.stubGlobal(
     "fetch",
@@ -32,6 +33,18 @@ function stubFetch(
           public_repos: 1,
           public_gists: 0,
         });
+      if (url.pathname === "/users/fixture/repos" && repoPages) {
+        const page = Number(url.searchParams.get("page") ?? "1");
+        const body = repoPages[page - 1];
+        const response = body instanceof Response ? body : json(body);
+        if (page === 1 && repoPages.length > 1) {
+          response.headers.set(
+            "link",
+            '<https://api.github.com/users/fixture/repos?page=2>; rel="next", <https://api.github.com/users/fixture/repos?page=2>; rel="last"',
+          );
+        }
+        return response;
+      }
       if (url.pathname === "/users/fixture/repos")
         return json([
           {
@@ -115,4 +128,50 @@ it.each([
   expect(
     computeAchievements(snapshot).find((state) => state.id === "commit-marathoner")?.value,
   ).toBeNull();
+});
+
+it("does not report a malformed repository response as a real empty profile", async () => {
+  stubFetch(false, false, { total_count: 0 }, [{ unexpected: "not a list" }]);
+  await expect(fetchLiveProfile("fixture")).rejects.toMatchObject({
+    kind: "upstream",
+    message: expect.stringContaining("invalid repository list"),
+  });
+});
+
+it("does not confirm partial totals if a later repository page is malformed", async () => {
+  stubFetch(false, false, { total_count: 0 }, [
+    [
+      {
+        full_name: "fixture/demo",
+        description: null,
+        stargazers_count: 3,
+        forks_count: 0,
+        language: "TypeScript",
+        pushed_at: "2024-01-01T00:00:00Z",
+        archived: false,
+        fork: false,
+      },
+    ],
+    { unexpected: "not a list" },
+  ]);
+  await expect(fetchLiveProfile("fixture")).rejects.toMatchObject({
+    kind: "upstream",
+    message: expect.stringContaining("invalid repository list"),
+  });
+});
+
+it("preserves a genuinely empty repository list", async () => {
+  stubFetch(false, false, { total_count: 0 }, [[]]);
+  const snapshot = await fetchLiveProfile("fixture");
+  expect(snapshot.totals.ownedRepos).toBe(0);
+  expect(snapshot.topRepos).toEqual([]);
+  expect(snapshot.topReposAvailable).toBe(true);
+});
+
+it("reports malformed repository JSON as a typed upstream error", async () => {
+  stubFetch(false, false, { total_count: 0 }, [new Response("not JSON")]);
+  await expect(fetchLiveProfile("fixture")).rejects.toMatchObject({
+    kind: "upstream",
+    message: expect.stringContaining("invalid repository JSON"),
+  });
 });

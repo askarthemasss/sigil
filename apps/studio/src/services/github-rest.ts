@@ -360,8 +360,19 @@ async function fetchRepoPage(
 ): Promise<RepoPage> {
   const res = await client.fetch(`/users/${handle}/repos?per_page=100&sort=pushed&page=${page}`);
 
-  const body = (await res.json()) as unknown;
-  const repos = Array.isArray(body) ? (body as GithubRepo[]) : [];
+  let body: unknown;
+  try {
+    body = await res.json();
+  } catch (error) {
+    if (client.signal.aborted) throw client.throttle ?? error;
+    throw new SnapshotError("upstream", "GitHub returned invalid repository JSON", res.status);
+  }
+  // A failed or malformed page cannot prove that the user's repository list
+  // is empty (nor that earlier pages are complete).
+  if (!Array.isArray(body)) {
+    throw new SnapshotError("upstream", "GitHub returned an invalid repository list", res.status);
+  }
+  const repos = body as GithubRepo[];
   const link = res.headers.get("link");
   return {
     repos,
