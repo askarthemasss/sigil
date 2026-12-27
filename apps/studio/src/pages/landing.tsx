@@ -4,7 +4,7 @@ import { AppShell } from "../components/layout/AppShell.js";
 import { CardPreview } from "../components/studio/CardPreview.js";
 import { SectionTitle } from "../components/ui/SectionTitle.js";
 import { getDemoSnapshot } from "../services/snapshot-service.js";
-import { BUILTIN_THEMES } from "@sigil/core";
+import { BUILTIN_THEMES, CARD_IDS } from "@sigil/core";
 import { ArrowRight, BookOpen, FileCode2, Palette, Shield } from "lucide-react";
 
 const features = [
@@ -34,7 +34,7 @@ const features = [
 const trustChips = ["SVG output", "Open source", "No signup", "No tracking"];
 
 const stats = [
-  { value: "9", label: "Card types" },
+  { value: String(CARD_IDS.length), label: "Card types" },
   { value: "6", label: "Built-in themes" },
   { value: "0", label: "Accounts needed" },
 ];
