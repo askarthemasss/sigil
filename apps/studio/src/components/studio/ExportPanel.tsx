@@ -4,7 +4,17 @@ import { useStudioStore } from "../../store/studio-store.js";
 import { ENV } from "../../lib/env.js";
 import { renderOrigin } from "../../lib/render-url.js";
 import type { ExportFormat } from "../../types.js";
-import { Copy, Check, Code, FileText, Globe, TriangleAlert, type LucideIcon } from "lucide-react";
+import { createSnippetDownload } from "../../lib/snippet-download.js";
+import {
+  Copy,
+  Check,
+  Code,
+  FileText,
+  Globe,
+  TriangleAlert,
+  Download,
+  type LucideIcon,
+} from "lucide-react";
 
 type CopyStatus = "idle" | "copied" | "failed";
 
@@ -59,6 +69,24 @@ export const ExportPanel: React.FC = () => {
   };
 
   const codeText = generateOutput(exportFormat);
+  const downloadable = createSnippetDownload(user, cards.length, exportFormat, codeText);
+
+  const handleDownload = () => {
+    if (!downloadable) return;
+    const url = URL.createObjectURL(
+      new Blob([downloadable.content], { type: "text/plain;charset=utf-8" }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = downloadable.filename;
+    document.body.appendChild(link);
+    try {
+      link.click();
+    } finally {
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+  };
 
   const handleCopy = async () => {
     if (resetTimer.current !== null) window.clearTimeout(resetTimer.current);
@@ -146,6 +174,19 @@ export const ExportPanel: React.FC = () => {
       <pre className="notebook-code max-h-40">
         <code>{codeText}</code>
       </pre>
+
+      <button
+        type="button"
+        onClick={handleDownload}
+        disabled={!downloadable}
+        className="notebook-btn notebook-btn--sm justify-center disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        <Download className="h-3.5 w-3.5" aria-hidden="true" />
+        Download snippet
+      </button>
+      <p className="text-xs text-warm-grey">
+        Saves the shown snippet locally. It contains embed links, not rendered SVG files.
+      </p>
 
       {copyStatus === "failed" ? (
         <p className="text-sm leading-relaxed text-crimson">
