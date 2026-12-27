@@ -54,6 +54,16 @@ jobs:
       - name: Build studio
         run: pnpm --filter @sigil/studio build
 
+      - name: Browser fixture smoke test (explorer)
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm --filter @sigil/studio preview --host 127.0.0.1 --port 4178 > /tmp/sigil-preview.log 2>&1 &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do curl -fsS http://127.0.0.1:4178/explorer > /dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:4178/explorer > /dev/null
+          node scripts/explorer-browser.test.mjs
+
       - name: Build action
         run: pnpm --filter @sigil/action build
 
