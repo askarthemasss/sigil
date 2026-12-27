@@ -2,7 +2,7 @@
 
 **Your developer sigil. Thirteen living cards for your GitHub profile, one line to install.**
 
-Sigil is an open-source (MIT) studio and edge API that turns a GitHub username into thirteen animated SVG cards: stats and rank, contribution streak, language mix, contribution heatmap, isometric skyline, activity graph, achievements, repository card, profile banner, constellation, almanac, pinned ledger, and rhythm dial. Design a pack in the studio, pick a theme, and copy the Markdown into your profile README.
+Sigil is an open-source (MIT) studio and edge API that turns a GitHub username into thirteen animated SVG cards: stats and rank, contribution streak, language mix, contribution heatmap, isometric skyline, activity graph, achievements, repository card, profile banner, constellation, almanac, pinned ledger, and rhythm dial. Design a pack in the studio, pick a theme, and copy the Markdown into your profile README. The pack export panel also downloads the displayed Markdown, HTML, or plain URL list locally as a file (not rendered SVG cards); live embeds still require a configured render Worker.
 
 Thirteenprofilecards,embeddableanywhere.
 
