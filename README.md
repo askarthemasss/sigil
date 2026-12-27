@@ -30,21 +30,21 @@ _The landing page and the studio. The studio starts with sample data until you p
 
 ## Cards
 
-| Card           | What it shows                                                                   |
-| -------------- | ------------------------------------------------------------------------------- |
-| `overview`     | Profile summary, rank tier, and headline totals                                 |
-| `streak`       | Current and longest contribution streaks, total contributions, busiest day      |
-| `languages`    | Language mix by bytes and repository count, with bar, donut, or compact layouts |
-| `heatmap`      | Contribution calendar with configurable weeks and month labels                  |
-| `skyline`      | Isometric contribution skyline for a chosen year                                |
-| `activity`     | Recent contribution activity graph                                              |
-| `achievements` | Tiered milestones across consistency, volume, collaboration, and impact         |
-| `repo`         | Repository card with description, stars, forks, and language                    |
-| `rhythm-dial` | Weekday contribution radar with peak day and weekend share |
-| `banner`       | Wide profile banner with avatar and optional tagline                            |
-| `pinned-ledger` | Top repositories as a ledger: language, stars, forks, updated |
-| `almanac` | Year in review: monthly bars, busiest month/day, streak, top language |
-| `constellation` | Top repositories as stars sized by stars, coloured by language |
+| Card            | What it shows                                                                   |
+| --------------- | ------------------------------------------------------------------------------- |
+| `overview`      | Profile summary, rank tier, and headline totals                                 |
+| `streak`        | Current and longest contribution streaks, total contributions, busiest day      |
+| `languages`     | Language mix by bytes and repository count, with bar, donut, or compact layouts |
+| `heatmap`       | Contribution calendar with configurable weeks and month labels                  |
+| `skyline`       | Isometric contribution skyline for a chosen year                                |
+| `activity`      | Recent contribution activity graph                                              |
+| `achievements`  | Tiered milestones across consistency, volume, collaboration, and impact         |
+| `repo`          | Repository card with description, stars, forks, and language                    |
+| `rhythm-dial`   | Weekday contribution radar with peak day and weekend share                      |
+| `banner`        | Wide profile banner with avatar and optional tagline                            |
+| `pinned-ledger` | Top repositories as a ledger: language, stars, forks, updated                   |
+| `almanac`       | Year in review: monthly bars, busiest month/day, streak, top language           |
+| `constellation` | Top repositories as stars sized by stars, coloured by language                  |
 
 Language parameters: `layout=bar|donut|compact`, `size_weight` and `count_weight` (relative weights between 0 and 1; at least one must be positive). Shares mix byte proportions and repository-count proportions, then rank and normalize the displayed languages. The GraphQL Worker and Action count repositories containing each language among the first 100 owned public non-fork repositories and their top 10 language entries. The anonymous Studio fallback only knows each repository’s primary language, not its byte totals; the card labels this count-only view and explicitly reports when requested data is unavailable. Older cached snapshots may have byte totals only.
 
@@ -58,16 +58,16 @@ Built-in themes: `obsidian`, `monolith`, `verdigris`, `paper`, `tidepool`, and `
 
 ## Tech stack
 
-| Area          | Stack                                                                                                                               |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Monorepo      | pnpm 9 workspaces, TypeScript 5 in strict mode                                                                                      |
-| Studio        | React 19, Vite 8, Tailwind CSS 4, React Router 6, TanStack Query 5, Zustand 5, Sonner, Lucide                                       |
-| Core          | Framework-free TypeScript, Zod schemas, tsup/esbuild output                                                                         |
-| Render API    | Hono 4 on Cloudflare Workers, Wrangler 4, Cloudflare Cache API, GitHub GraphQL                                                      |
-| GitHub Action | Node 20 action with a committed esbuild bundle                                                                                      |
-| Testing       | Vitest 4 (core, Worker and Studio checks), ESLint 9, Prettier 3                                                                                      |
-| CI/CD         | GitHub Actions for CI; Cloudflare Pages for the studio; conditional future Worker deployment |
-| Persistence   | None. No database, no user accounts, no stored GitHub tokens                                                                        |
+| Area          | Stack                                                                                         |
+| ------------- | --------------------------------------------------------------------------------------------- |
+| Monorepo      | pnpm 9 workspaces, TypeScript 5 in strict mode                                                |
+| Studio        | React 19, Vite 8, Tailwind CSS 4, React Router 6, TanStack Query 5, Zustand 5, Sonner, Lucide |
+| Core          | Framework-free TypeScript, Zod schemas, tsup/esbuild output                                   |
+| Render API    | Hono 4 on Cloudflare Workers, Wrangler 4, Cloudflare Cache API, GitHub GraphQL                |
+| GitHub Action | Node 20 action with a committed esbuild bundle                                                |
+| Testing       | Vitest 4 (core, Worker and Studio checks), ESLint 9, Prettier 3                               |
+| CI/CD         | GitHub Actions for CI; Cloudflare Pages for the studio; conditional future Worker deployment  |
+| Persistence   | None. No database, no user accounts, no stored GitHub tokens                                  |
 
 ## Architecture
 
@@ -192,21 +192,21 @@ cp apps/render/.dev.vars.example apps/render/.dev.vars
 
 ## Scripts
 
-| Command                             | What it does                                                             |
-| ----------------------------------- | ------------------------------------------------------------------------ |
-| `pnpm dev`                          | Start the studio dev server on port 5173                                 |
-| `pnpm build`                        | Build every workspace package                                            |
-| `pnpm typecheck`                    | Typecheck all packages                                                   |
-| `pnpm lint`                         | Run ESLint for the studio                                                |
-| `pnpm test`                         | Run core, render, studio and Action test suites                        |
-| `pnpm format`                       | Format the repository with Prettier                                      |
-| `pnpm validate:themes`              | Validate theme JSON and WCAG AA text/accent contrast                     |
+| Command                             | What it does                                                                          |
+| ----------------------------------- | ------------------------------------------------------------------------------------- |
+| `pnpm dev`                          | Start the studio dev server on port 5173                                              |
+| `pnpm build`                        | Build every workspace package                                                         |
+| `pnpm typecheck`                    | Typecheck all packages                                                                |
+| `pnpm lint`                         | Run ESLint for the studio                                                             |
+| `pnpm test`                         | Run core, render, studio and Action test suites                                       |
+| `pnpm format`                       | Format the repository with Prettier                                                   |
+| `pnpm validate:themes`              | Validate theme JSON and WCAG AA text/accent contrast                                  |
 | `pnpm check:docs`                   | Verify card catalogs, scripts, local README links and canonical repository references |
-| `pnpm check:svg`                    | Render all thirteen cards, check for `NaN`, and enforce the 45 KB SVG budget |
-| `pnpm browser:install`              | Install the Chromium build used by the browser review                    |
-| `pnpm browser:review`               | Open the repository-local Playwright CLI for a browser review            |
-| `pnpm --filter @sigil/render dev`   | Run the render Worker locally with Wrangler                              |
-| `pnpm --filter @sigil/action build` | Rebuild the committed GitHub Action bundle                               |
+| `pnpm check:svg`                    | Render all thirteen cards, check for `NaN`, and enforce the 45 KB SVG budget          |
+| `pnpm browser:install`              | Install the Chromium build used by the browser review                                 |
+| `pnpm browser:review`               | Open the repository-local Playwright CLI for a browser review                         |
+| `pnpm --filter @sigil/render dev`   | Run the render Worker locally with Wrangler                                           |
+| `pnpm --filter @sigil/action build` | Rebuild the committed GitHub Action bundle                                            |
 
 ### Quality gates
 
@@ -228,15 +228,17 @@ CI also rebuilds `packages/action`, checks that its tracked bundle matches the b
 
 ### Studio (Cloudflare Pages)
 
-Primary: [https://sigil-cvt.pages.dev](https://sigil-cvt.pages.dev). The free static Pages project `sigil` is Git-connected to this repository; it builds only the studio, not the render Worker. Production builds run on `main`; preview builds are disabled to conserve free build quota. No new secrets or backend resources are needed.
+Primary: [https://sigil-cvt.pages.dev](https://sigil-cvt.pages.dev).
 
-| Cloudflare Pages setting | Value |
-| --- | --- |
-| Root directory | Repository root |
-| Build command | `pnpm install --frozen-lockfile && pnpm --filter @sigil/studio build` |
-| Build output | `apps/studio/dist` |
-| Build variables | `NODE_VERSION=20.20.2`, `PNPM_VERSION=9.15.9`, `SKIP_DEPENDENCY_INSTALL=1` |
-| Render API | `VITE_RENDER_API_URL` unset; public in-browser fallback |
+The studio build generates initial HTML metadata for the four public pages, a real static 404 document with `noindex`, [robots.txt](https://sigil-cvt.pages.dev/robots.txt) and [sitemap.xml](https://sigil-cvt.pages.dev/sitemap.xml). The canonical home contains Google Search Console ownership verification; submit the sitemap once ownership is verified. Search engines decide indexing. The free static Pages project `sigil` is Git-connected to this repository; it builds only the studio, not the render Worker. Production builds run on `main`; preview builds are disabled to conserve free build quota. No new secrets or backend resources are needed.
+
+| Cloudflare Pages setting | Value                                                                      |
+| ------------------------ | -------------------------------------------------------------------------- |
+| Root directory           | Repository root                                                            |
+| Build command            | `pnpm install --frozen-lockfile && pnpm --filter @sigil/studio build`      |
+| Build output             | `apps/studio/dist`                                                         |
+| Build variables          | `NODE_VERSION=20.20.2`, `PNPM_VERSION=9.15.9`, `SKIP_DEPENDENCY_INSTALL=1` |
+| Render API               | `VITE_RENDER_API_URL` unset; public in-browser fallback                    |
 
 Initial production deployment [fb266d92](https://fb266d92.sigil-cvt.pages.dev) at commit [`6b3b551`](https://github.com/askarthemasss/sigil/commit/6b3b5511c92975847ff5deec0dbea6ce4f2f7cff) passed. `/`, `/studio`, `/themes`, `/docs` returned 200 with matching hashed JS and CSS on both the canonical and immutable hosts. This validates static delivery, not live GitHub calls or a deployed render API.
 
@@ -246,11 +248,11 @@ Initial production deployment [fb266d92](https://fb266d92.sigil-cvt.pages.dev) a
 
 ### GitHub Actions
 
-| Workflow / job | Trigger | Behavior |
-| --- | --- | --- |
-| [CI](.github/workflows/ci.yml) — `Typecheck · Lint · Test · Build` | Push `main`; PR to `main` or `rewrite/**` | Frozen pnpm install (Node 20), typecheck, lint, core/Worker/Studio/Action tests, builds, docs, Action bundle drift, theme and SVG budgets. PR-only cancellation and 20-minute timeout; read-only contents; pinned actions. |
-| [Deploy](.github/workflows/deploy.yml) — `Deploy Cloudflare Worker (apps/render)` | Push `main` | Builds core; actual Worker deployment requires configured `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Not active for this static-only hosting setup. |
-| [Deploy](.github/workflows/deploy.yml) — `Deploy Studio to Vercel (apps/studio)` | Push `main` | Builds core and studio; actual deploy requires configured `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`. Legacy job; no manual Vercel deployment requested. |
+| Workflow / job                                                                    | Trigger                                   | Behavior                                                                                                                                                                                                                   |
+| --------------------------------------------------------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [CI](.github/workflows/ci.yml) — `Typecheck · Lint · Test · Build`                | Push `main`; PR to `main` or `rewrite/**` | Frozen pnpm install (Node 20), typecheck, lint, core/Worker/Studio/Action tests, builds, docs, Action bundle drift, theme and SVG budgets. PR-only cancellation and 20-minute timeout; read-only contents; pinned actions. |
+| [Deploy](.github/workflows/deploy.yml) — `Deploy Cloudflare Worker (apps/render)` | Push `main`                               | Builds core; actual Worker deployment requires configured `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Not active for this static-only hosting setup.                                                               |
+| [Deploy](.github/workflows/deploy.yml) — `Deploy Studio to Vercel (apps/studio)`  | Push `main`                               | Builds core and studio; actual deploy requires configured `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`. Legacy job; no manual Vercel deployment requested.                                                         |
 
 [Main CI for the initial Pages build](https://github.com/askarthemasss/sigil/actions/runs/51925696244) passed, and [Deploy](https://github.com/askarthemasss/sigil/actions/runs/51925696281) passed its build steps with both actual deployment steps skipped. Cloudflare Pages deploys the studio through its own Git integration, not that conditional workflow. Dependabot runs weekly from the root workspace, with up to two routine-version PRs, separate security updates when enabled, and no automatic merging.
 
@@ -279,7 +281,7 @@ This section is intentionally explicit so contributors know what is real, what i
 
 | Area             | State                                                                                                                         |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Studio UI        | Live on Cloudflare Pages, with the Drawn Notebook design system in light and dark modes                                                 |
+| Studio UI        | Live on Cloudflare Pages, with the Drawn Notebook design system in light and dark modes                                       |
 | Studio routes    | `/`, `/studio`, `/themes`, `/docs`                                                                                            |
 | Render Worker    | Implemented and typechecked; shares the tested core package; not deployed in the hosted setup                                 |
 | Live card embeds | Require a deployed Worker and `VITE_RENDER_API_URL`; without them, export URLs point at a placeholder host                    |
