@@ -198,7 +198,7 @@ cp apps/render/.dev.vars.example apps/render/.dev.vars
 | `pnpm build`                        | Build every workspace package                                            |
 | `pnpm typecheck`                    | Typecheck all packages                                                   |
 | `pnpm lint`                         | Run ESLint for the studio                                                |
-| `pnpm test`                         | Run core, render and studio test suites                        |
+| `pnpm test`                         | Run core, render, studio and Action test suites                        |
 | `pnpm format`                       | Format the repository with Prettier                                      |
 | `pnpm validate:themes`              | Validate theme JSON and WCAG AA text/accent contrast                     |
 | `pnpm check:docs`                   | Verify card catalogs, scripts, local README links and canonical repository references |
@@ -248,7 +248,7 @@ Initial production deployment [fb266d92](https://fb266d92.sigil-cvt.pages.dev) a
 
 | Workflow / job | Trigger | Behavior |
 | --- | --- | --- |
-| [CI](.github/workflows/ci.yml) — `Typecheck · Lint · Test · Build` | Push `main`; PR to `main` or `rewrite/**` | Frozen pnpm install (Node 20), typecheck, lint, core/Worker/Studio tests, builds, docs, Action bundle drift, theme and SVG budgets. PR-only cancellation and 20-minute timeout; read-only contents; pinned actions. |
+| [CI](.github/workflows/ci.yml) — `Typecheck · Lint · Test · Build` | Push `main`; PR to `main` or `rewrite/**` | Frozen pnpm install (Node 20), typecheck, lint, core/Worker/Studio/Action tests, builds, docs, Action bundle drift, theme and SVG budgets. PR-only cancellation and 20-minute timeout; read-only contents; pinned actions. |
 | [Deploy](.github/workflows/deploy.yml) — `Deploy Cloudflare Worker (apps/render)` | Push `main` | Builds core; actual Worker deployment requires configured `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Not active for this static-only hosting setup. |
 | [Deploy](.github/workflows/deploy.yml) — `Deploy Studio to Vercel (apps/studio)` | Push `main` | Builds core and studio; actual deploy requires configured `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`. Legacy job; no manual Vercel deployment requested. |
 
