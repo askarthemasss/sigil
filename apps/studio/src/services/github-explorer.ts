@@ -4,7 +4,7 @@ const API_ROOT = "https://api.github.com";
 const DOCS_ROOT = "https://docs.github.com/en/rest";
 export const EXPLORER_PAGE_SIZE = 30;
 
-type EndpointGroup = "Identity" | "Network" | "Repositories" | "Activity";
+type EndpointGroup = "Identity" | "Network" | "Repositories" | "Activity" | "Public keys";
 interface PublicEndpoint {
   id: string;
   group: EndpointGroup;
@@ -106,6 +106,42 @@ export const PUBLIC_ENDPOINTS = [
     paginated: true,
     docsPath: "/activity/events#list-public-events-received-by-a-user",
   },
+  {
+    id: "social",
+    group: "Identity",
+    label: "Social accounts",
+    description: "Public social account links.",
+    suffix: "/social_accounts",
+    docsPath: "/users/social-accounts#list-social-accounts-for-a-user",
+    paginated: true,
+  },
+  {
+    id: "ssh",
+    group: "Public keys",
+    label: "SSH public keys",
+    description: "Published SSH public keys, never private keys.",
+    suffix: "/keys",
+    docsPath: "/users/keys#list-public-keys-for-a-user",
+    paginated: true,
+  },
+  {
+    id: "gpg",
+    group: "Public keys",
+    label: "GPG public keys",
+    description: "Published GPG public key records.",
+    suffix: "/gpg_keys",
+    docsPath: "/users/gpg-keys#list-gpg-keys-for-a-user",
+    paginated: true,
+  },
+  {
+    id: "signing",
+    group: "Public keys",
+    label: "SSH signing public keys",
+    description: "Published SSH signature verification keys.",
+    suffix: "/ssh_signing_keys",
+    docsPath: "/users/ssh-signing-keys#list-ssh-signing-keys-for-a-user",
+    paginated: true,
+  },
 ] as const satisfies readonly PublicEndpoint[];
 
 export type EndpointId = (typeof PUBLIC_ENDPOINTS)[number]["id"];
@@ -114,6 +150,7 @@ export const ENDPOINT_GROUPS: readonly EndpointGroup[] = [
   "Network",
   "Repositories",
   "Activity",
+  "Public keys",
 ];
 
 export function endpointDocumentation(id: EndpointId): string {
