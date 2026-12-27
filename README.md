@@ -10,7 +10,7 @@ Thirteenprofilecards,embeddableanywhere.
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-> **Current status:** the primary studio is live on Cloudflare Pages at [sigil-cvt.pages.dev](https://sigil-cvt.pages.dev). The previous Vercel hosts remain legacy URLs; nested-route temporary redirects are active, and explicit homepage redirect rules await post-merge verification. The render Worker is implemented and typechecked, but it is not deployed in the hosted setup yet. Without `VITE_RENDER_API_URL`, the hosted studio fetches public GitHub data directly in the browser and falls back to sample data until you press **Load**. See [Current status](#current-status) for the exact working state.
+> **Current status:** the primary studio is live on Cloudflare Pages at [sigil-cvt.pages.dev](https://sigil-cvt.pages.dev). The previous Vercel hosts remain legacy URLs; temporary redirects to the Cloudflare canonical host are verified on the homepage and a representative nested route. The render Worker is implemented and typechecked, but it is not deployed in the hosted setup yet. Without `VITE_RENDER_API_URL`, the hosted studio fetches public GitHub data directly in the browser and falls back to sample data until you press **Load**. See [Current status](#current-status) for the exact working state.
 
 ## Why Sigil
 
@@ -244,7 +244,7 @@ Initial production deployment [fb266d92](https://fb266d92.sigil-cvt.pages.dev) a
 
 ### Legacy Vercel URLs
 
-[`vercel.json`](vercel.json) prepares temporary 307 redirects from exactly `sigil-profile.vercel.app` and `profile-flair-studio.vercel.app` to the Cloudflare host, preserving path and query; the existing rewrite remains for other hostnames. On 27 Dec 2026, both legacy hosts returned the intended 307 for `/docs?ref=seo-check` but served HTTP 200 at `/`. Explicit host-qualified homepage redirects now accompany the existing wildcard routes. CI checks the configuration; root and nested-route live verification must follow the next automatic free deployment. Do not purchase a plan or manually redeploy to bypass the quota.
+[`vercel.json`](vercel.json) prepares temporary 307 redirects from exactly `sigil-profile.vercel.app` and `profile-flair-studio.vercel.app` to the Cloudflare host, preserving path and query; the existing rewrite remains for other hostnames. On 27 Dec 2026, both legacy hosts returned the intended 307 for `/docs?ref=seo-check` but served HTTP 200 at `/`. Explicit host-qualified homepage redirects now accompany the existing wildcard routes. CI checks the configuration. After the automatic free deployment, live checks on 27 Dec 2026 confirmed HTTP 307 on both legacy hosts for `/`, `/?ref=root-redirect-verify`, and `/docs?ref=nested-redirect-verify`, preserving path and query. These are representative checks, not exhaustive verification of every URL. Do not purchase a plan or manually redeploy to bypass the quota.
 
 ### GitHub Actions
 
