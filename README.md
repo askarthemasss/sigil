@@ -4,7 +4,7 @@
 
 Sigil is an open-source (MIT) studio and edge API that turns a GitHub username into thirteen animated SVG cards: stats and rank, contribution streak, language mix, contribution heatmap, isometric skyline, activity graph, achievements, repository card, profile banner, constellation, almanac, pinned ledger, and rhythm dial. Design a pack in the studio, pick a theme, and copy the Markdown into your profile README. The pack export panel also downloads the displayed Markdown, HTML, or plain URL list locally as a file (not rendered SVG cards); live embeds still require a configured render Worker.
 
-Thirteenprofilecards,embeddableanywhere.
+Thirteen profile cards, embeddable anywhere.
 
 [![CI](https://github.com/askarthemasss/sigil/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/askarthemasss/sigil/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -76,7 +76,8 @@ flowchart TB
   CI["GitHub Actions · typecheck, test, theme and SVG checks"] --> Pages["Cloudflare Pages · live static studio"]
   Pages --> Studio["React studio · local SVG previews"]
   Legacy["Legacy Vercel URLs"] -->|"temporary redirect"| Pages
-  Studio -->|"default hosted read"| REST["GitHub public REST API"]
+  Studio -->|"explicit Load"| REST["GitHub public REST API"]
+  Studio -->|"contribution calendar"| Calendar["Third-party public contribution service"]
   Studio -->|"local render"| Core["@sigil/core · types, themes, SVG"]
   subgraph Optional["Optional rendering · not deployed by current hosted studio"]
     API["Hono API · Cloudflare Worker"]
