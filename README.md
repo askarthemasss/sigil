@@ -72,34 +72,29 @@ Built-in themes: `obsidian`, `monolith`, `verdigris`, `paper`, `tidepool`, and `
 ## Architecture
 
 ```mermaid
-flowchart LR
-  subgraph Client
-    Studio["Studio SPA<br/>apps/studio"]
+flowchart TB
+  CI["GitHub Actions · typecheck, test, theme and SVG checks"] --> Pages["Cloudflare Pages · live static studio"]
+  Pages --> Studio["React studio · local SVG previews"]
+  Legacy["Legacy Vercel URLs"] -->|"temporary redirect"| Pages
+  Studio -->|"default hosted read"| REST["GitHub public REST API"]
+  Studio -->|"local render"| Core["@sigil/core · types, themes, SVG"]
+  subgraph Optional["Optional rendering · not deployed by current hosted studio"]
+    API["Hono API · Cloudflare Worker"]
+    Cache[("Edge snapshot cache")]
+    GQL["GitHub GraphQL · server token"]
+    Action["Node 20 GitHub Action"]
+    Repo[("Repository · static SVGs")]
     README["GitHub profile README"]
+    API <--> Cache
+    API --> GQL
+    API --> Core
+    Action --> GQL
+    Action --> Core
+    Action -->|"writes SVGs"| Repo
+    README -->|"configured live embeds"| API
+    README -->|"static embeds"| Repo
   end
-
-  subgraph Edge["Cloudflare Workers"]
-    API["Render API<br/>apps/render"]
-    Cache[("Edge cache<br/>4 h fresh / 7 d retained")]
-  end
-
-  subgraph Shared["Shared package"]
-    Core["@sigil/core<br/>types · themes · stats · SVG"]
-  end
-
-  GitHub["GitHub GraphQL API"]
-  Action["GitHub Action<br/>packages/action"]
-  Repo[("Your repository<br/>static SVGs")]
-
-  Studio -->|"/snapshot/:user"| API
-  Studio -.->|"no Worker configured"| GitHub
-  README -->|"/c/:kind/:user"| API
-  API <--> Cache
-  API -->|GraphQL| GitHub
-  Core --- Studio
-  Core --- API
-  Core --- Action
-  Action -->|writes| Repo
+  Studio -.->|"VITE_RENDER_API_URL configured"| API
 ```
 
 ### How a card request flows
