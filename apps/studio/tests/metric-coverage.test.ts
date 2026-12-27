@@ -4,7 +4,11 @@ import { computeAchievements } from "@sigil/core";
 
 afterEach(() => vi.unstubAllGlobals());
 
-function stubFetch(failMetrics = false, oneFailed = false, commitBody: unknown = { total_count: 0 }) {
+function stubFetch(
+  failMetrics = false,
+  oneFailed = false,
+  commitBody: unknown = { total_count: 0 },
+) {
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: string | URL | Request) => {
@@ -47,8 +51,7 @@ function stubFetch(failMetrics = false, oneFailed = false, commitBody: unknown =
         if (oneFailed && url.searchParams.get("q")?.startsWith("is:pr is:merged")) return json({});
         return failMetrics ? json({}, 503) : json({ total_count: 0 });
       }
-      if (url.pathname === "/search/commits")
-        return json(commitBody, failMetrics ? 503 : 200);
+      if (url.pathname === "/search/commits") return json(commitBody, failMetrics ? 503 : 200);
       throw new Error(`Unexpected path ${url.pathname}`);
     }),
   );
@@ -109,5 +112,7 @@ it.each([
   stubFetch(false, false, body);
   const snapshot = await fetchLiveProfile("fixture");
   expect(snapshot.metricCoverage?.commits).toBe("unavailable");
-  expect(computeAchievements(snapshot).find((state) => state.id === "commit-marathoner")?.value).toBeNull();
+  expect(
+    computeAchievements(snapshot).find((state) => state.id === "commit-marathoner")?.value,
+  ).toBeNull();
 });
