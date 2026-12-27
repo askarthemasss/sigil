@@ -16,9 +16,9 @@
   It is intentionally on-demand, not auto-loaded.
 - Run the `ui-review` skill on the changed files for a static pass. Fix P0 and
   P1 findings before opening a pull request.
-- Run the `browser-review` skill for rendered checks: `/`, `/studio`, `/themes`,
+- Run the `browser-review` skill for rendered checks: `/`, `/studio`, `/themes`, `/explorer`,
   `/docs` in light and dark, at 1440 and 390, with reduced motion.
-- Keep the public surface to those four routes. Do not add placeholder pages.
+- Keep the public surface to those five routes. Do not add placeholder pages.
 - Project skills live in `.opencode/skills/`. Keep them to `ui-review` and
   `browser-review`; add another only when it has a distinct, recurring job.
 - Browser reviews use the repository-local Playwright CLI:

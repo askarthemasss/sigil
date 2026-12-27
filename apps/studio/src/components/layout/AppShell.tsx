@@ -12,6 +12,7 @@ interface AppShellProps {
 const footerLinks = [
   { name: "Studio", path: "/studio" },
   { name: "Themes", path: "/themes" },
+  { name: "API Explorer", path: "/explorer" },
   { name: "Docs", path: "/docs" },
 ];
 

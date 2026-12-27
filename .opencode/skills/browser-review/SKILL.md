@@ -129,6 +129,7 @@ Omit `--filename` and the CLI writes `page-{timestamp}.png` into
      snippet.
    - `/themes`: search, change the mode filter, apply a theme, and confirm the
      studio opens with that theme.
+   - `/explorer`: confirm no request until Load, invalid login, grouped endpoint selection, raw response, rate limit and pagination using fixtures.
    - `/docs`: confirm code blocks and tables scroll at 390px without widening
      the page.
    - `/`: confirm the card previews render and both primary actions route
@@ -147,6 +148,7 @@ Omit `--filename` and the CLI writes `page-{timestamp}.png` into
 | `/`       |     ✓      |     ✓     |     ✓     |    ✓     | Hero, reveals, both CTAs, reduced motion         |
 | `/studio` |     ✓      |     ✓     |     ✓     |    ✓     | Load, parameters, reorder, reset, copy, keyboard |
 | `/themes` |     ✓      |     ✓     |     ✓     |    ✓     | Search, filter, apply, keyboard                  |
+| `/explorer` |     ✓      |     ✓     |     ✓     |    ✓     | On-demand loads, pagination, raw response and quota |
 | `/docs`   |     ✓      |     ✓     |     ✓     |    ✓     | Tables and code overflow                         |
 
 Every cell also requires: no console errors, no horizontal overflow, no

@@ -18,6 +18,7 @@ Thirteen profile cards, embeddable anywhere.
 - **Themes are first-class.** Six built-in themes ship with WCAG AA-validated text and accent contrast, and every card supports custom color overrides. Community theme JSON is accepted through `themes/community/`.
 - **Stateless by design.** The render Worker has no database and stores no user tokens. GitHub responses are normalized in memory and cached at the edge with stale-while-revalidate.
 - **A real fallback.** The studio can fetch public GitHub data without a server, and the GitHub Action can commit static SVGs to your own repository so your profile survives an outage.
+- **GitHub API Explorer.** Inspect real public REST responses with method, status, manual pagination, raw JSON and downloads.
 - **No signup, no OAuth, no tracking.** Public data only. Your current pack stays in your browser's `localStorage`.
 
 ## Preview
@@ -56,6 +57,22 @@ Commit and review counts are **observed, not guaranteed lifetime totals**. The G
 
 Built-in themes: `obsidian`, `monolith`, `verdigris`, `paper`, `tidepool`, and `sandstone`.
 
+## GitHub API Explorer
+
+Open [the API Explorer](https://sigil-cvt.pages.dev/explorer), enter a GitHub username, choose an endpoint, and explicitly press **Load**. The browser makes one anonymous GET to GitHub, shows its actual HTTP status and response, and allows copying or downloading the raw body without rounding large JSON IDs.
+
+All paths below start with `https://api.github.com/users/{username}` and use `GET`.
+
+| Category | Supported suffixes |
+| --- | --- |
+| Identity | (profile), `/social_accounts` |
+| Network | `/followers`, `/following`, `/orgs` |
+| Repositories | `/repos`, `/starred`, `/subscriptions`, `/gists` |
+| Activity | `/events/public`, `/received_events/public` |
+| Public keys | `/keys`, `/gpg_keys`, `/ssh_signing_keys` |
+
+This catalogue covers 14 documented username-only public operations, not authenticated, private, mutation, or arbitrary URL requests. Public key records are published verification material, not private keys. Public email and other fields are shown only if GitHub returns them. Lists use 30 items per page; select Next or Previous deliberately. Empty results, HTTP errors, and rate limits have distinct states. Anonymous requests typically share a 60-per-hour IP quota; the explorer displays quota/reset headers and pauses after confirmed throttling with no auto-retry. Public event feeds are recent and may be delayed or capped. Each endpoint links to the [official GitHub REST documentation](https://docs.github.com/en/rest).
+
 ## Tech stack
 
 | Area          | Stack                                                                                         |
@@ -75,6 +92,8 @@ Built-in themes: `obsidian`, `monolith`, `verdigris`, `paper`, `tidepool`, and `
 flowchart TB
   CI["GitHub Actions · typecheck, test, theme and SVG checks"] --> Pages["Cloudflare Pages · live static studio"]
   Pages --> Studio["React studio · local SVG previews"]
+  Pages --> Explorer["React API explorer · /explorer"]
+  Explorer -->|"one explicit GET"| REST
   Legacy["Legacy Vercel URLs"] -->|"temporary redirect"| Pages
   Studio -->|"explicit Load"| REST["GitHub public REST API"]
   Studio -->|"contribution calendar"| Calendar["Third-party public contribution service"]
@@ -278,7 +297,7 @@ This section is intentionally explicit so contributors know what is real, what i
 | Area             | State                                                                                                                         |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | Studio UI        | Live on Cloudflare Pages, with the Drawn Notebook design system in light and dark modes                                       |
-| Studio routes    | `/`, `/studio`, `/themes`, `/docs`                                                                                            |
+| Studio routes    | `/`, `/studio`, `/themes`, `/explorer`, `/docs` |
 | Render Worker    | Implemented and typechecked; shares the tested core package; not deployed in the hosted setup                                 |
 | Live card embeds | Require a deployed Worker and `VITE_RENDER_API_URL`; without them, export URLs point at a placeholder host                    |
 | Browser fallback | Works with GitHub's anonymous REST limits (about 60 core requests/hour and 10 searches/minute per IP)                         |

@@ -8,6 +8,7 @@ import { ThemeToggle } from "./ThemeToggle.js";
 const navLinks = [
   { name: "Studio", path: "/studio" },
   { name: "Themes", path: "/themes" },
+  { name: "API Explorer", path: "/explorer" },
   { name: "Docs", path: "/docs" },
 ];
 

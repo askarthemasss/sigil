@@ -11,6 +11,10 @@
     "title": "GitHub Profile Card Themes — Sigil",
     "description": "Explore six built-in themes for your GitHub profile SVG cards, with measured contrast ratios and five-step color ramps."
   },
+  "/explorer": {
+    "title": "GitHub Public API Explorer — Sigil",
+    "description": "Explore actual GitHub public REST API responses by username, with endpoint documentation, status, pagination and JSON download."
+  },
   "/docs": {
     "title": "Documentation — Sigil",
     "description": "Learn to embed Sigil SVG cards, customize parameters and use the optional render API or GitHub Action."

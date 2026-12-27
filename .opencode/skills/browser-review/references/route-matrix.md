@@ -1,6 +1,6 @@
 # Browser review matrix
 
-The compact checklist behind `browser-review`. Four routes, two themes, two
+The compact checklist behind `browser-review`. Five routes, two themes, two
 widths. Every cell also requires a clean console and no horizontal overflow.
 
 ## Routes
@@ -10,16 +10,17 @@ widths. Every cell also requires a clean console and no horizontal overflow.
 | `/`       | Hero copy, card previews, "Open the Studio", "Browse Themes", footer |
 | `/studio` | Username load, card parameters, reorder, remove, reset, export, copy |
 | `/themes` | Search, mode filter, "Use Theme" → studio with the chosen theme      |
+| `/explorer` | Public endpoint selection, on-demand request, raw response, quota and pagination |
 | `/docs`   | Endpoint tables, code blocks, parameter table, API notes             |
 
 ## Matrix
 
 | Width | Theme | Routes                             | Specific checks                                      |
 | ----- | ----- | ---------------------------------- | ---------------------------------------------------- |
-| 1440  | Light | `/`, `/studio`, `/themes`, `/docs` | Intentional use of width, no stretched tablet layout |
-| 1440  | Dark  | `/`, `/studio`, `/themes`, `/docs` | Warm blacks, token parity, theme-color meta          |
-| 390   | Light | `/`, `/studio`, `/themes`, `/docs` | No overflow, nav scrolls, tables/code scroll inside  |
-| 390   | Dark  | `/`, `/studio`, `/themes`, `/docs` | Same, plus readable secondary text                   |
+| 1440  | Light | `/`, `/studio`, `/themes`, `/explorer`, `/docs` | Intentional use of width, no stretched tablet layout |
+| 1440  | Dark  | `/`, `/studio`, `/themes`, `/explorer`, `/docs` | Warm blacks, token parity, theme-color meta          |
+| 390   | Light | `/`, `/studio`, `/themes`, `/explorer`, `/docs` | No overflow, nav scrolls, tables/code scroll inside  |
+| 390   | Dark  | `/`, `/studio`, `/themes`, `/explorer`, `/docs` | Same, plus readable secondary text                   |
 
 ## Interaction checks
 
