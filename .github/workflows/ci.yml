@@ -45,6 +45,9 @@ jobs:
       - name: Test (core, render, studio and action)
         run: pnpm test
 
+      - name: Verify legacy Vercel redirect rules
+        run: node --test scripts/vercel-redirects.test.mjs
+
       - name: Build core
         run: pnpm --filter @sigil/core build
 
