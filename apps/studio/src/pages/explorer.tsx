@@ -14,6 +14,9 @@ import {
   type ExplorerResponse,
 } from "../services/github-explorer.js";
 
+// Keep confirmed quota pauses across explorer route remounts (no user data stored).
+let explorerCooldown: number | null = null;
+
 const outcome: Record<ExplorerResponse["kind"], string> = {
   ok: "Response received",
   not_found: "User or endpoint not found.",
@@ -26,10 +29,13 @@ const outcome: Record<ExplorerResponse["kind"], string> = {
 export function ExplorerPage() {
   const [username, setUsername] = useState("");
   const [selected, setSelected] = useState<EndpointId>("profile");
+  const [requestedPage, setRequestedPage] = useState(1);
   const [result, setResult] = useState<ExplorerResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [blockedUntil, setBlockedUntil] = useState<number | null>(null);
+  const [blockedUntil, setBlockedUntil] = useState<number | null>(() =>
+    explorerCooldown !== null && explorerCooldown > Date.now() ? explorerCooldown : null,
+  );
   const gate = useRef(new ExplorerRequestGate());
   const login = normalizeExplorerLogin(username);
   const endpoint = PUBLIC_ENDPOINTS.find((entry) => entry.id === selected)!;
@@ -43,7 +49,12 @@ export function ExplorerPage() {
   useEffect(() => {
     if (blockedUntil === null) return;
     const timer = window.setTimeout(
-      () => setBlockedUntil(null),
+      () => {
+        if (blockedUntil <= Date.now()) {
+          explorerCooldown = null;
+          setBlockedUntil(null);
+        }
+      },
       Math.min(2_147_483_647, Math.max(0, blockedUntil - Date.now())),
     );
     return () => window.clearTimeout(timer);
@@ -53,6 +64,7 @@ export function ExplorerPage() {
     gate.current.cancel();
     setLoading(false);
     setResult(null);
+    setRequestedPage(1);
     setError("");
   }
 
@@ -62,16 +74,26 @@ export function ExplorerPage() {
   }
 
   async function request(page: number) {
-    if (!login || blocked || loading) return;
+    if (
+      !login ||
+      blocked ||
+      loading ||
+      (explorerCooldown !== null && explorerCooldown > Date.now())
+    )
+      return;
     const controller = gate.current.begin();
     setLoading(true);
+    setRequestedPage(page);
     setResult(null);
     setError("");
     try {
       const response = await fetchPublicEndpoint(login, selected, page, controller.signal);
       if (!gate.current.accepts(controller)) return;
       setResult(response);
-      if (response.blockedUntil !== null) setBlockedUntil(response.blockedUntil);
+      if (response.blockedUntil !== null) {
+        explorerCooldown = response.blockedUntil;
+        setBlockedUntil(response.blockedUntil);
+      }
     } catch {
       if (gate.current.accepts(controller)) {
         setError("Could not reach GitHub. Check your connection and try again.");
@@ -94,8 +116,8 @@ export function ExplorerPage() {
   }
 
   const path = login
-    ? buildExplorerRequest(login, selected, result?.page ?? 1).pathname +
-      buildExplorerRequest(login, selected, result?.page ?? 1).search
+    ? buildExplorerRequest(login, selected, requestedPage).pathname +
+      buildExplorerRequest(login, selected, requestedPage).search
     : `/users/{username}${endpoint.suffix}`;
 
   return (
@@ -113,7 +135,7 @@ export function ExplorerPage() {
             className="flex flex-col gap-3 sm:flex-row sm:items-end"
             onSubmit={(event) => {
               event.preventDefault();
-              void request(1);
+              void request(error ? requestedPage : 1);
             }}
           >
             <div className="min-w-0 flex-1">
