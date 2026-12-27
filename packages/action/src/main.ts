@@ -9,6 +9,7 @@
 
 import { writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { readActionInput } from "./inputs.js";
 import {
   CARD_IDS,
   CARD_PARAM_SCHEMAS,
@@ -36,7 +37,7 @@ import {
 // ---------------------------------------------------------------------------
 
 function getInput(name: string, required = true): string {
-  const env = process.env[`INPUT_${name.toUpperCase().replace(/-/g, "_")}`];
+  const env = readActionInput(name, process.env);
   if (required && !env) {
     console.error(`::error::Missing required input: ${name}`);
     process.exit(1);
@@ -46,9 +47,9 @@ function getInput(name: string, required = true): string {
 
 const token = getInput("github-token");
 const username = getInput("username");
-const theme = getInput("theme") || "obsidian";
-const outputDir = getInput("output-dir") || ".sigil";
-const cardsInput = getInput("cards") || CARD_IDS.join(",");
+const theme = getInput("theme", false) || "obsidian";
+const outputDir = getInput("output-dir", false) || ".sigil";
+const cardsInput = getInput("cards", false) || CARD_IDS.join(",");
 
 const requestedKinds = cardsInput
   .split(",")

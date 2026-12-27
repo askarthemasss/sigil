@@ -444,7 +444,11 @@ async function searchCommitCount(
 
   try {
     const body = await ghJson<SearchCount>(`/search/commits?${q.toString()}`, client);
-    return Number.isFinite(body.total_count) ? body.total_count : null;
+    return Number.isSafeInteger(body.total_count) &&
+      body.total_count >= 0 &&
+      !body.incomplete_results
+      ? body.total_count
+      : null;
   } catch (error) {
     if (client.signal.aborted) throw client.throttle ?? error;
     // A failed commit search leaves the metric unavailable, not measured zero;

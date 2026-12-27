@@ -4,7 +4,11 @@ import { computeAchievements } from "@sigil/core";
 
 afterEach(() => vi.unstubAllGlobals());
 
-function stubFetch(failMetrics = false, oneFailed = false) {
+function stubFetch(
+  failMetrics = false,
+  oneFailed = false,
+  commitBody: unknown = { total_count: 0 },
+) {
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: string | URL | Request) => {
@@ -47,8 +51,7 @@ function stubFetch(failMetrics = false, oneFailed = false) {
         if (oneFailed && url.searchParams.get("q")?.startsWith("is:pr is:merged")) return json({});
         return failMetrics ? json({}, 503) : json({ total_count: 0 });
       }
-      if (url.pathname === "/search/commits")
-        return json({ total_count: 0 }, failMetrics ? 503 : 200);
+      if (url.pathname === "/search/commits") return json(commitBody, failMetrics ? 503 : 200);
       throw new Error(`Unexpected path ${url.pathname}`);
     }),
   );
@@ -99,4 +102,17 @@ it("keeps independent successful zero searches when a merged-PR count is malform
     issues: "public-total",
   });
   expect(computeAchievements(snapshot).find((state) => state.id === "pull-shark")?.value).toBe(0);
+});
+
+it.each([
+  { total_count: 125, incomplete_results: true },
+  { total_count: -1 },
+  { total_count: 1.5 },
+])("does not label an incomplete or invalid commit search as measured: %j", async (body) => {
+  stubFetch(false, false, body);
+  const snapshot = await fetchLiveProfile("fixture");
+  expect(snapshot.metricCoverage?.commits).toBe("unavailable");
+  expect(
+    computeAchievements(snapshot).find((state) => state.id === "commit-marathoner")?.value,
+  ).toBeNull();
 });

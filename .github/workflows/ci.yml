@@ -42,7 +42,7 @@ jobs:
       - name: Lint
         run: pnpm --filter @sigil/studio lint
 
-      - name: Test (core, render and studio)
+      - name: Test (core, render, studio and action)
         run: pnpm test
 
       - name: Build core

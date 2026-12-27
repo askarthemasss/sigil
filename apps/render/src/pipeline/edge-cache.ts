@@ -103,8 +103,17 @@ export function createEdgeSnapshotCache(
           const cached = await cache.match(cacheKey(login));
           if (cached) {
             const body = (await cached.json()) as CachedSnapshot;
-            if (body?.snapshot && typeof body.fetchedAt === "number") {
-              // Warm the isolate layer so later requests skip the Cache API.
+            if (
+              body?.snapshot &&
+              typeof body.fetchedAt === "number" &&
+              Number.isFinite(body.fetchedAt) &&
+              Date.now() - body.fetchedAt <= CACHE_TTL_MS
+            ) {
+              // The edge copy may lag a successful local write (or a failed
+              // cache.put). Re-read memory after the async edge read and keep
+              // the newest snapshot instead of regressing the warm isolate.
+              const local = readMemory(login);
+              if (local && local.fetchedAt >= body.fetchedAt) return local;
               writeMemory(login, body);
               return body;
             }
