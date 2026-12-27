@@ -135,7 +135,7 @@ export function ExplorerPage() {
             className="flex flex-col gap-3 sm:flex-row sm:items-end"
             onSubmit={(event) => {
               event.preventDefault();
-              void request(error ? requestedPage : 1);
+              void request(error || (result && result.kind !== "ok") ? requestedPage : 1);
             }}
           >
             <div className="min-w-0 flex-1">

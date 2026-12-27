@@ -13,6 +13,7 @@ try {
     reducedMotion: "reduce",
   });
   const requests = [];
+  let failedSecondPage = false;
   await context.route("https://api.github.com/**", async (route) => {
     const url = new URL(route.request().url());
     requests.push(url.pathname + url.search);
@@ -26,7 +27,14 @@ try {
     };
     if (url.pathname.endsWith("/repos")) {
       const page = url.searchParams.get("page");
-      if (page === "2") await new Promise((resolve) => setTimeout(resolve, 350));
+      if (page === "2") {
+        await new Promise((resolve) => setTimeout(resolve, 350));
+        if (!failedSecondPage) {
+          failedSecondPage = true;
+          await route.fulfill({ status: 500, headers, body: '{"message":"fixture failure"}' });
+          return;
+        }
+      }
       await route.fulfill({
         status: 200,
         headers: {
@@ -69,11 +77,14 @@ try {
   await page.getByText("HTTP 200", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await page.getByText("/users/octocat/repos?per_page=30&page=2", { exact: true }).waitFor();
+  await page.getByText("HTTP 500", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Load Owned repositories" }).click();
   await page.getByText("No public items on this page.").waitFor();
   assert.equal(await page.getByRole("button", { name: "Next", exact: true }).isDisabled(), true);
   assert.deepEqual(requests, [
     "/users/octocat",
     "/users/octocat/repos?per_page=30&page=1",
+    "/users/octocat/repos?per_page=30&page=2",
     "/users/octocat/repos?per_page=30&page=2",
   ]);
   await page.getByRole("button", { name: /Followers GET/ }).click();
@@ -87,8 +98,11 @@ try {
   await page.getByLabel("GitHub username").fill("octocat");
   assert.equal(await page.getByRole("button", { name: "Load Profile" }).isDisabled(), true);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByLabel("Public endpoint").waitFor({ state: "visible" });
-  assert.equal(await page.getByLabel("Public endpoint").locator("option").count(), 14);
+  await page.getByLabel("Public endpoint", { exact: true }).waitFor({ state: "visible" });
+  assert.equal(
+    await page.getByLabel("Public endpoint", { exact: true }).locator("option").count(),
+    14,
+  );
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await page.getByRole("button", { name: /toggle.*theme|switch.*theme/i }).click();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
