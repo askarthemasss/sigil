@@ -484,5 +484,5 @@ Sigil sounds like a careful maintainer, not a growth team.
    dark, at 1440 and 390, with reduced motion.
 4. Record any new limitation in the PR description. Do not hide it.
 
-The current route surface is `/`, `/studio`, `/themes`, and `/docs`. Anything
+The current route surface is `/`, `/studio`, `/themes`, `/explorer`, and `/docs`. Anything
 else is out of scope until it is real.

@@ -117,14 +117,14 @@ pnpm dev
 - Both light and dark modes must work. Use the existing theme tokens instead of hard-coded colors.
 - Preserve keyboard access, focus-visible styles, dialog focus trapping, and reduced-motion behavior.
 - Do not add a runtime dependency without a clear reason; the studio bundle is already large.
-- Keep the working surface to `/`, `/studio`, `/themes`, and `/docs`. Do not add placeholder routes or features that are not wired up.
+- Keep the working surface to `/`, `/studio`, `/themes`, `/explorer`, and `/docs`. Do not add placeholder routes or features that are not wired up.
 
 #### Design review
 
 Run the project skills for UI changes:
 
 1. **`ui-review`** — static review against `DESIGN.md`, the Sigil checklist, and the pinned Vercel Web Interface Guidelines. Fix P0 and P1 findings.
-2. **`browser-review`** — rendered review with Playwright CLI across the four routes, light and dark, at 1440 and 390, with reduced motion.
+2. **`browser-review`** — rendered review with Playwright CLI across the five routes, light and dark, at 1440 and 390, with reduced motion.
 
 The first browser run needs Chromium:
 
