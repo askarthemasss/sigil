@@ -10,7 +10,7 @@ Thirteen profile cards, embeddable anywhere.
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-> **Current status:** the primary studio is live on Cloudflare Pages at [sigil-cvt.pages.dev](https://sigil-cvt.pages.dev). Vercel is configured as an independent static mirror at [sigil-profile.vercel.app](https://sigil-profile.vercel.app) and [profile-flair-studio.vercel.app](https://profile-flair-studio.vercel.app), while Cloudflare remains canonical for search engines. The mirror becomes independent after the updated production deployment succeeds. The render Worker is implemented and typechecked, but it is not deployed in the hosted setup yet. Without `VITE_RENDER_API_URL`, the hosted studio fetches public GitHub data directly in the browser and falls back to sample data until you press **Load**. See [Current status](#current-status) for the exact working state.
+> **Current status:** the primary studio is live on Cloudflare Pages at [sigil-cvt.pages.dev](https://sigil-cvt.pages.dev). Vercel is configured as an independent static mirror at [sigil-profile.vercel.app](https://sigil-profile.vercel.app) and `profile-flair-studio.vercel.app`, while Cloudflare remains canonical for search engines. The mirror becomes independent after the updated production deployment succeeds. The render Worker is implemented and typechecked, but it is not deployed in the hosted setup yet. Without `VITE_RENDER_API_URL`, the hosted studio fetches public GitHub data directly in the browser and falls back to sample data until you press **Load**. See [Current status](#current-status) for the exact working state.
 
 ## Why Sigil
 
@@ -261,7 +261,7 @@ Initial production deployment [fb266d92](https://fb266d92.sigil-cvt.pages.dev) a
 
 ### Independent Vercel mirror
 
-[`vercel.json`](vercel.json) removes the former host-wide redirects. [sigil-profile.vercel.app](https://sigil-profile.vercel.app) and [profile-flair-studio.vercel.app](https://profile-flair-studio.vercel.app) should serve their own static build after the free Git-connected production deployment succeeds, including direct visits to nested studio routes. The existing SPA rewrite and render API exclusions are preserved. Canonical metadata, robots.txt and sitemap.xml continue to prefer Cloudflare Pages, not the mirror. Verify both production hostnames, representative nested routes and their hashed JS/CSS after rollout; a free-tier quota may delay the update. Do not purchase a plan or manually redeploy to bypass the quota.
+[`vercel.json`](vercel.json) removes the former host-wide redirects. [sigil-profile.vercel.app](https://sigil-profile.vercel.app) and `profile-flair-studio.vercel.app` should serve their own static build after the free Git-connected production deployment succeeds, including direct visits to nested studio routes. The existing SPA rewrite and render API exclusions are preserved. Canonical metadata, robots.txt and sitemap.xml continue to prefer Cloudflare Pages, not the mirror. Verify both production hostnames, representative nested routes and their hashed JS/CSS after rollout; a free-tier quota may delay the update. Do not purchase a plan or manually redeploy to bypass the quota.
 
 ### GitHub Actions
 
