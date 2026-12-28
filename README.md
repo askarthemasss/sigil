@@ -10,7 +10,7 @@ Thirteen profile cards, embeddable anywhere.
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-> **Current status:** the primary studio is live on Cloudflare Pages at [sigil-cvt.pages.dev](https://sigil-cvt.pages.dev). The previous Vercel hosts remain legacy URLs; temporary redirects to the Cloudflare canonical host are verified on the homepage and a representative nested route. The render Worker is implemented and typechecked, but it is not deployed in the hosted setup yet. Without `VITE_RENDER_API_URL`, the hosted studio fetches public GitHub data directly in the browser and falls back to sample data until you press **Load**. See [Current status](#current-status) for the exact working state.
+> **Current status:** the primary studio is live on Cloudflare Pages at [sigil-cvt.pages.dev](https://sigil-cvt.pages.dev). Vercel is configured as an independent static mirror at [sigil-profile.vercel.app](https://sigil-profile.vercel.app) and `profile-flair-studio.vercel.app`, while Cloudflare remains canonical for search engines. The mirror becomes independent after the updated production deployment succeeds. The render Worker is implemented and typechecked, but it is not deployed in the hosted setup yet. Without `VITE_RENDER_API_URL`, the hosted studio fetches public GitHub data directly in the browser and falls back to sample data until you press **Load**. See [Current status](#current-status) for the exact working state.
 
 ## Why Sigil
 
@@ -83,7 +83,7 @@ This catalogue covers 14 documented username-only public operations, not authent
 | Render API    | Hono 4 on Cloudflare Workers, Wrangler 4, Cloudflare Cache API, GitHub GraphQL                |
 | GitHub Action | Node 20 action with a committed esbuild bundle                                                |
 | Testing       | Vitest 4 (core, Worker and Studio checks), ESLint 9, Prettier 3                               |
-| CI/CD         | GitHub Actions for CI; Cloudflare Pages for the studio; conditional future Worker deployment  |
+| CI/CD         | GitHub Actions for CI; Cloudflare Pages + Vercel for the studio; conditional future Worker deployment  |
 | Persistence   | None. No database, no user accounts, no stored GitHub tokens                                  |
 
 ## Architecture
@@ -94,7 +94,9 @@ flowchart TB
   Pages --> Studio["React studio · local SVG previews"]
   Pages --> Explorer["React API explorer · /explorer"]
   Explorer -->|"one explicit GET"| REST
-  Legacy["Legacy Vercel URLs"] -->|"temporary redirect"| Pages
+  CI --> Mirror["Vercel · independent static mirror"]
+  Mirror --> Studio
+  Mirror --> Explorer
   Studio -->|"explicit Load"| REST["GitHub public REST API"]
   Studio -->|"contribution calendar"| Calendar["Third-party public contribution service"]
   Studio -->|"local render"| Core["@sigil/core · types, themes, SVG"]
@@ -257,9 +259,9 @@ The studio build generates initial HTML metadata for the four public pages, a re
 
 Initial production deployment [fb266d92](https://fb266d92.sigil-cvt.pages.dev) at commit [`6b3b551`](https://github.com/askarthemasss/sigil/commit/6b3b5511c92975847ff5deec0dbea6ce4f2f7cff) passed. `/`, `/studio`, `/themes`, `/docs` returned 200 with matching hashed JS and CSS on both the canonical and immutable hosts. This validates static delivery, not live GitHub calls or a deployed render API.
 
-### Legacy Vercel URLs
+### Independent Vercel mirror
 
-[`vercel.json`](vercel.json) prepares temporary 307 redirects from exactly `sigil-profile.vercel.app` and `profile-flair-studio.vercel.app` to the Cloudflare host, preserving path and query; the existing rewrite remains for other hostnames. On 27 Dec 2026, both legacy hosts returned the intended 307 for `/docs?ref=seo-check` but served HTTP 200 at `/`. Explicit host-qualified homepage redirects now accompany the existing wildcard routes. CI checks the configuration. After the automatic free deployment, live checks on 27 Dec 2026 confirmed HTTP 307 on both legacy hosts for `/`, `/?ref=root-redirect-verify`, and `/docs?ref=nested-redirect-verify`, preserving path and query. These are representative checks, not exhaustive verification of every URL. Do not purchase a plan or manually redeploy to bypass the quota.
+[`vercel.json`](vercel.json) removes the former host-wide redirects. [sigil-profile.vercel.app](https://sigil-profile.vercel.app) and `profile-flair-studio.vercel.app` should serve their own static build after the free Git-connected production deployment succeeds, including direct visits to nested studio routes. The existing SPA rewrite and render API exclusions are preserved. Canonical metadata, robots.txt and sitemap.xml continue to prefer Cloudflare Pages, not the mirror. Verify both production hostnames, representative nested routes and their hashed JS/CSS after rollout; a free-tier quota may delay the update. Do not purchase a plan or manually redeploy to bypass the quota.
 
 ### GitHub Actions
 
@@ -267,7 +269,7 @@ Initial production deployment [fb266d92](https://fb266d92.sigil-cvt.pages.dev) a
 | --------------------------------------------------------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [CI](.github/workflows/ci.yml) — `Typecheck · Lint · Test · Build`                | Push `main`; PR to `main` or `rewrite/**` | Frozen pnpm install (Node 20), typecheck, lint, core/Worker/Studio/Action tests, builds, docs, Action bundle drift, theme and SVG budgets. PR-only cancellation and 20-minute timeout; read-only contents; pinned actions. |
 | [Deploy](.github/workflows/deploy.yml) — `Deploy Cloudflare Worker (apps/render)` | Push `main`                               | Builds core; actual Worker deployment requires configured `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Not active for this static-only hosting setup.                                                               |
-| [Deploy](.github/workflows/deploy.yml) — `Deploy Studio to Vercel (apps/studio)`  | Push `main`                               | Builds core and studio; actual deploy requires configured `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`. Legacy job; no manual Vercel deployment requested.                                                         |
+| [Deploy](.github/workflows/deploy.yml) — `Deploy Studio to Vercel (apps/studio)`  | Push `main`                               | Builds core and studio; actual deploy requires configured `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`. Conditional job; existing Vercel Git integration is used for normal mirror updates. No manual deployment requested.                                                         |
 
 [Main CI for the initial Pages build](https://github.com/askarthemasss/sigil/actions/runs/51925696244) passed, and [Deploy](https://github.com/askarthemasss/sigil/actions/runs/51925696281) passed its build steps with both actual deployment steps skipped. Cloudflare Pages deploys the studio through its own Git integration, not that conditional workflow. Dependabot runs weekly from the root workspace, with up to two routine-version PRs, separate security updates when enabled, and no automatic merging.
 
@@ -296,7 +298,7 @@ This section is intentionally explicit so contributors know what is real, what i
 
 | Area             | State                                                                                                                         |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Studio UI        | Live on Cloudflare Pages, with the Drawn Notebook design system in light and dark modes                                       |
+| Studio UI        | Live on Cloudflare Pages; independent Vercel mirror configured; Drawn Notebook design system in light and dark modes                                       |
 | Studio routes    | `/`, `/studio`, `/themes`, `/explorer`, `/docs` |
 | Render Worker    | Implemented and typechecked; shares the tested core package; not deployed in the hosted setup                                 |
 | Live card embeds | Require a deployed Worker and `VITE_RENDER_API_URL`; without them, export URLs point at a placeholder host                    |
