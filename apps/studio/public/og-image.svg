@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Sigil: GitHub profile cards and SVG stats">
+  <rect width="1200" height="630" fill="#F7F5F0"/>
+  <rect x="30" y="30" width="1140" height="570" rx="30" fill="none" stroke="#C4956A" stroke-width="2"/>
+  <g transform="translate(850 168) scale(4.6)">
+  <!-- Sigil mark: an ink S inside a hand-drawn gold ring on cream paper. -->
+  <rect width="64" height="64" rx="14" fill="#F7F5F0"/>
+  <circle cx="32" cy="32" r="25.2" stroke="#C4956A" stroke-width="1.4" opacity="0.72"/>
+  <path
+    d="M42.4 18.8c-2.4-3-6-4.8-10-4.8-6.2 0-10.6 3.6-10.6 8.4 0 4.8 4.2 7 10.4 8.4 6.8 1.6 11.2 4 11.2 9.4 0 5.4-5 9.4-11.6 9.4-4.4 0-8.8-2-11.4-5.2"
+    stroke="#1A1A1A"
+    stroke-width="3.8"
+    stroke-linecap="round"
+    opacity="0.92"
+  />
+  <path d="M17 10.5 18.2 13 20.7 14.2 18.2 15.4 17 17.9 15.8 15.4 13.3 14.2 15.8 13Z" fill="#B87A5A" opacity="0.85"/>
+</g>
+  <text x="76" y="113" fill="#B87A5A" font-family="sans-serif" font-size="20" font-weight="600" letter-spacing="3">OPEN SOURCE · GITHUB</text>
+  <text x="76" y="270" fill="#1A1A1A" font-family="Georgia,serif" font-size="144">Sigil</text>
+  <text x="82" y="348" fill="#1A1A1A" font-family="sans-serif" font-size="43" font-weight="500">GitHub profile cards</text>
+  <text x="82" y="406" fill="#1A1A1A" font-family="sans-serif" font-size="43" font-weight="500">&amp; SVG stats</text>
+  <line x1="82" y1="461" x2="710" y2="461" stroke="#C4956A" stroke-width="2"/>
+  <text x="82" y="515" fill="#574C43" font-family="sans-serif" font-size="28">13 cards · 6 themes · README embeds</text>
+</svg>
