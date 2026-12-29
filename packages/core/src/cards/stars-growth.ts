@@ -9,7 +9,9 @@ export const renderStarsGrowth: CardRenderer<StarsGrowthParams> = (input) => {
   if (!data?.length) return unavailable(b, theme, "Stargazer history not collected yet");
   const max = Math.max(...data.map((d) => d.total), 1);
   const x0 = 44, x1 = 462, baseY = 210, topY = 66;
-  const pts = data.map((d, i) => `${(x0 + (data.length === 1 ? 0 : i / (data.length - 1)) * (x1 - x0)).toFixed(1)},${(baseY - (d.total / max) * (baseY - topY)).toFixed(1)}`);
+  const t0 = Date.parse(data[0]!.date), t1 = Date.parse(data[data.length - 1]!.date);
+  const tSpan = Math.max(t1 - t0, 1);
+  const pts = data.map((d) => `${(x0 + ((Date.parse(d.date) - t0) / tSpan) * (x1 - x0)).toFixed(1)},${(baseY - (d.total / max) * (baseY - topY)).toFixed(1)}`);
   b.raw(`<polygon points="${x0},${baseY} ${pts.join(" ")} ${x1},${baseY}" fill="${escapeXml(theme.colors.accent)}" fill-opacity="0.2"/>`);
   b.raw(`<polyline points="${pts.join(" ")}" fill="none" stroke="${escapeXml(theme.colors.accent)}" stroke-width="2.5"/>`);
   axisLine(b, theme, x0, baseY, x1);

@@ -7,10 +7,11 @@ export const renderReleaseCadence: CardRenderer<ReleaseCadenceParams> = (input) 
   const b = openChart(input, "Release Cadence", "releases per repository");
   const releases = snapshot.extended?.releases;
   if (!releases?.length) return unavailable(b, theme, "No releases found in sampled repositories");
-  const byRepo = new Map<string, string[]>();
-  releases.forEach((r) => byRepo.set(r.repo, [...(byRepo.get(r.repo) ?? []), r.date]));
-  const rows = [...byRepo.entries()].sort((a, b2) => b2[1].length - a[1].length).slice(0, 6);
   const start = now.getTime() - 365 * 86400000;
+  const byRepo = new Map<string, string[]>();
+  releases.filter((r) => Date.parse(r.date) >= start).forEach((r) => byRepo.set(r.repo, [...(byRepo.get(r.repo) ?? []), r.date]));
+  if (!byRepo.size) return unavailable(b, theme, "No releases in the last 12 months");
+  const rows = [...byRepo.entries()].sort((a, b2) => b2[1].length - a[1].length).slice(0, 6);
   const colors = palette(theme);
   const x0 = 150, x1 = 462;
   rows.forEach(([repo, dates], i) => {
