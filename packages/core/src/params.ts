@@ -112,6 +112,10 @@ export const ReleaseCadenceParamsSchema = CommonParamsSchema;
 export const RepoHealthParamsSchema = CommonParamsSchema;
 
 export const FollowerGrowthParamsSchema = CommonParamsSchema;
+export const CommitSizeHistogramParamsSchema = CommonParamsSchema;
+export const CodeChurnParamsSchema = CommonParamsSchema;
+export const PrCycleTimeParamsSchema = CommonParamsSchema;
+export const IssueFlowParamsSchema = CommonParamsSchema;
 
 /**
  * Schema for each card kind. The render route validates with the matching
@@ -144,6 +148,10 @@ export const CARD_PARAM_SCHEMAS = {
   "release-cadence": ReleaseCadenceParamsSchema,
   "repo-health": RepoHealthParamsSchema,
   "follower-growth": FollowerGrowthParamsSchema,
+  "commit-size-histogram": CommitSizeHistogramParamsSchema,
+  "code-churn": CodeChurnParamsSchema,
+  "pr-cycle-time": PrCycleTimeParamsSchema,
+  "issue-flow": IssueFlowParamsSchema,
   banner: BannerParamsSchema,
 } as const satisfies Record<CardId, z.ZodTypeAny>;
 
@@ -174,3 +182,7 @@ export type LanguageRepoMatrixParams = z.infer<typeof LanguageRepoMatrixParamsSc
 export type ReleaseCadenceParams = z.infer<typeof ReleaseCadenceParamsSchema>;
 export type RepoHealthParams = z.infer<typeof RepoHealthParamsSchema>;
 export type FollowerGrowthParams = z.infer<typeof FollowerGrowthParamsSchema>;
+export type CommitSizeHistogramParams = z.infer<typeof CommitSizeHistogramParamsSchema>;
+export type CodeChurnParams = z.infer<typeof CodeChurnParamsSchema>;
+export type PrCycleTimeParams = z.infer<typeof PrCycleTimeParamsSchema>;
+export type IssueFlowParams = z.infer<typeof IssueFlowParamsSchema>;

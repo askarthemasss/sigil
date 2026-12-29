@@ -38,6 +38,10 @@ export type CardId =
   | "release-cadence"
   | "repo-health"
   | "follower-growth"
+  | "commit-size-histogram"
+  | "code-churn"
+  | "pr-cycle-time"
+  | "issue-flow"
   | "banner";
 
 export const CARD_IDS: CardId[] = [
@@ -67,6 +71,10 @@ export const CARD_IDS: CardId[] = [
   "release-cadence",
   "repo-health",
   "follower-growth",
+  "commit-size-histogram",
+  "code-churn",
+  "pr-cycle-time",
+  "issue-flow",
   "banner",
 ];
 
@@ -97,6 +105,10 @@ export const CardIdSchema = z.enum([
   "release-cadence",
   "repo-health",
   "follower-growth",
+  "commit-size-histogram",
+  "code-churn",
+  "pr-cycle-time",
+  "issue-flow",
   "banner",
 ]);
 

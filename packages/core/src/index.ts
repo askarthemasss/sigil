@@ -52,6 +52,10 @@ export { renderLanguageRepoMatrix } from "./cards/language-repo-matrix.js";
 export { renderReleaseCadence } from "./cards/release-cadence.js";
 export { renderRepoHealth } from "./cards/repo-health.js";
 export { renderFollowerGrowth } from "./cards/follower-growth.js";
+export { renderCommitSizeHistogram } from "./cards/commit-size-histogram.js";
+export { renderCodeChurn } from "./cards/code-churn.js";
+export { renderPrCycleTime } from "./cards/pr-cycle-time.js";
+export { renderIssueFlow } from "./cards/issue-flow.js";
 export { renderBanner } from "./cards/banner.js";
 
 import type { CardId, CardRenderer } from "./types.js";
@@ -81,6 +85,10 @@ import { renderLanguageRepoMatrix } from "./cards/language-repo-matrix.js";
 import { renderReleaseCadence } from "./cards/release-cadence.js";
 import { renderRepoHealth } from "./cards/repo-health.js";
 import { renderFollowerGrowth } from "./cards/follower-growth.js";
+import { renderCommitSizeHistogram } from "./cards/commit-size-histogram.js";
+import { renderCodeChurn } from "./cards/code-churn.js";
+import { renderPrCycleTime } from "./cards/pr-cycle-time.js";
+import { renderIssueFlow } from "./cards/issue-flow.js";
 import { renderBanner } from "./cards/banner.js";
 
 export const CARD_RENDERERS: Record<CardId, CardRenderer<any>> = {
@@ -110,5 +118,9 @@ export const CARD_RENDERERS: Record<CardId, CardRenderer<any>> = {
   "release-cadence": renderReleaseCadence,
   "repo-health": renderRepoHealth,
   "follower-growth": renderFollowerGrowth,
+  "commit-size-histogram": renderCommitSizeHistogram,
+  "code-churn": renderCodeChurn,
+  "pr-cycle-time": renderPrCycleTime,
+  "issue-flow": renderIssueFlow,
   banner: renderBanner,
 };

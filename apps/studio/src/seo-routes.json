@@ -1,11 +1,11 @@
 {
   "/": {
     "title": "Sigil — SVG flair for GitHub profiles",
-    "description": "Twenty-seven SVG cards for your GitHub profile. Arrange a pack in the studio, pick a theme and copy an embed snippet. Open source, no signup."
+    "description": "Thirty-one SVG cards for your GitHub profile. Arrange a pack in the studio, pick a theme and copy an embed snippet. Open source, no signup."
   },
   "/studio": {
     "title": "GitHub Profile Card Studio — Sigil",
-    "description": "Build a pack of twenty-seven customizable SVG cards, preview your GitHub profile statistics and export a Markdown or HTML embed."
+    "description": "Build a pack of thirty-one customizable SVG cards, preview your GitHub profile statistics and export a Markdown or HTML embed."
   },
   "/themes": {
     "title": "GitHub Profile Card Themes — Sigil",
