@@ -87,15 +87,15 @@ export const ConstellationParamsSchema = CommonParamsSchema.extend({
 
 export const OssImpactParamsSchema = CommonParamsSchema.extend({orgs_count: z.coerce.number().int().min(1).max(8).default(6)});
 
-export const ContributionMixParamsSchema = CommonParamsSchema.extend({});
+export const ContributionMixParamsSchema = CommonParamsSchema;
 
 export const PunchcardParamsSchema = CommonParamsSchema.extend({utc_offset: z.coerce.number().min(-12).max(14).default(5.5), tz_label: z.string().max(20).default("IST")});
 
-export const LanguageTrendParamsSchema = CommonParamsSchema.extend({});
+export const LanguageTrendParamsSchema = CommonParamsSchema;
 
 export const CircadianParamsSchema = CommonParamsSchema.extend({utc_offset: z.coerce.number().min(-12).max(14).default(5.5), tz_label: z.string().max(20).default("IST")});
 
-export const MonthlyYoyParamsSchema = CommonParamsSchema.extend({});
+export const MonthlyYoyParamsSchema = CommonParamsSchema;
 
 /**
  * Schema for each card kind. The render route validates with the matching

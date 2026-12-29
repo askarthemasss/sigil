@@ -163,7 +163,7 @@ export function normalizeExtended(
     for (const c of r.defaultBranchRef?.target?.history?.nodes ?? []) {
       const d = new Date(c.committedDate);
       if (Number.isNaN(d.getTime())) continue;
-      hours[d.getUTCDay()]![d.getUTCHours()]!++;
+      const hourRow = hours[d.getUTCDay()]!; const hh = d.getUTCHours(); hourRow[hh] = (hourRow[hh] ?? 0) + 1;
       sizes.push((c.additions ?? 0) + (c.deletions ?? 0));
       const key = ym(d);
       const entry = churn.get(key) ?? { additions: 0, deletions: 0 };
