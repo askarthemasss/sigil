@@ -5,6 +5,8 @@ import {
   TOP_REPOS_QUERY,
   YEAR_CONTRIBUTIONS_QUERY,
   buildContributionYear,
+  buildExtendedQuery,
+  normalizeExtended,
   normalizeStatsResponse,
   selectContributionYears,
   type RawStatsResponse,
@@ -192,6 +194,13 @@ async function refreshSnapshot({
 
   const snapshot = normalizeStatsResponse(statsRes.data, topRepos, years);
   snapshot.topReposAvailable = Array.isArray(repoNodes);
+  // Extended chart data: one extra round trip, degrades to unavailable cards.
+  try {
+    const prev = cache ? (await cache.get(login))?.snapshot.extended?.followerHistory : undefined;
+    const ext = buildExtendedQuery(login, now);
+    const extRes = await executeGithubGraphQL<any>(ext.query, ext.variables, token);
+    if (!extRes.error) snapshot.extended = normalizeExtended(extRes.data, now, prev);
+  } catch { /* chart cards render unavailable state */ }
 
   // 3. Fetch and embed avatar data URI
   if (statsRes.data.user.avatarUrl) {

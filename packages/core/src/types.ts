@@ -24,6 +24,12 @@ export type CardId =
   | "pinned-ledger"
   | "almanac"
   | "constellation"
+  | "oss-impact"
+  | "contribution-mix"
+  | "punchcard"
+  | "language-trend"
+  | "circadian"
+  | "monthly-yoy"
   | "banner";
 
 export const CARD_IDS: CardId[] = [
@@ -39,6 +45,12 @@ export const CARD_IDS: CardId[] = [
   "pinned-ledger",
   "almanac",
   "constellation",
+  "oss-impact",
+  "contribution-mix",
+  "punchcard",
+  "language-trend",
+  "circadian",
+  "monthly-yoy",
   "banner",
 ];
 
@@ -55,6 +67,12 @@ export const CardIdSchema = z.enum([
   "pinned-ledger",
   "almanac",
   "constellation",
+  "oss-impact",
+  "contribution-mix",
+  "punchcard",
+  "language-trend",
+  "circadian",
+  "monthly-yoy",
   "banner",
 ]);
 
@@ -111,6 +129,34 @@ export type MetricScope =
   | "unavailable"
   | "unknown";
 
+
+export interface ExtendedRepo {
+  nameWithOwner: string; createdAt: string; pushedAt: string;
+  stars: number; forks: number; watchers: number;
+  language: { name: string; color: string | null } | null;
+  languages: { name: string; color: string | null; bytes: number }[];
+  topics: string[]; openIssues: number; openPrs: number;
+  license: string | null; ciState: string | null; isArchived: boolean;
+}
+
+/** Optional chart data; absent on older cached snapshots and REST fallback. */
+export interface GithubExtended {
+  ossImpact?: { total: number; sampled: number; orgs: { org: string; count: number }[] };
+  monthlyMix?: { month: string; commits: number; prs: number; issues: number; reviews: number }[];
+  commitHoursUtc?: number[][];
+  commitSample?: { count: number; sizes: number[]; monthlyChurn: { month: string; additions: number; deletions: number }[] };
+  languageTrend?: { quarter: string; shares: { name: string; color: string | null; bytes: number }[] }[];
+  repoDetails?: ExtendedRepo[];
+  starsTimeline?: { date: string; total: number }[];
+  starsSampled?: boolean;
+  releases?: { repo: string; date: string }[];
+  prCycle?: { month: string; merged: number; medianHours: number | null }[];
+  prCycleSampled?: boolean;
+  issueFlow?: { month: string; opened: number; closed: number }[];
+  issueFlowSampled?: boolean;
+  followerHistory?: { date: string; count: number }[];
+}
+
 export interface GithubSnapshot {
   schema: 1;
   login: string;
@@ -149,6 +195,7 @@ export interface GithubSnapshot {
   topReposAvailable?: boolean;
   /** Top 30 by stars */
   topRepos: RepoStat[];
+  extended?: GithubExtended;
   fetchedAt: string;
   source: "public_pool";
 }

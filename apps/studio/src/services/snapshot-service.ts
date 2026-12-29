@@ -111,6 +111,71 @@ function buildDemoSnapshot(login: string, now: Date): GithubSnapshot {
         isArchived: false,
       },
     ],
+    extended: {
+      ossImpact: {
+        total: 42,
+        sampled: 42,
+        orgs: [
+          { org: "torvalds", count: 18 },
+          { org: "git", count: 12 },
+          { org: "kernel", count: 8 },
+          { org: "linux", count: 4 },
+        ],
+      },
+      monthlyMix: Array.from({ length: 12 }, (_, i) => ({
+        month: `2026-${String(i + 1).padStart(2, "0")}`,
+        commits: 40 + i * 6,
+        prs: 4 + (i % 5),
+        issues: 2 + (i % 3),
+        reviews: 6 + (i % 4),
+      })),
+      commitHoursUtc: Array.from({ length: 7 }, (_, d) =>
+        Array.from({ length: 24 }, (_, h) =>
+          h > 7 && h < 19 && d > 0 && d < 6 ? (h * d) % 9 : h % 3,
+        ),
+      ),
+      commitSample: {
+        count: 120,
+        sizes: Array.from({ length: 120 }, (_, i) => ((i * 37) % 400) + 5),
+        monthlyChurn: Array.from({ length: 12 }, (_, i) => ({
+          month: `2026-${String(i + 1).padStart(2, "0")}`,
+          additions: 800 + i * 90,
+          deletions: 300 + i * 40,
+        })),
+      },
+      languageTrend: ["2025-Q3", "2025-Q4", "2026-Q1", "2026-Q2"].map((quarter, qi) => ({
+        quarter,
+        shares: [
+          { name: "C", color: "#555555", bytes: 900 - qi * 60 },
+          { name: "Rust", color: "#dea584", bytes: 120 + qi * 90 },
+          { name: "Shell", color: "#89e051", bytes: 200 },
+        ],
+      })),
+      repoDetails: [],
+      starsTimeline: Array.from({ length: 24 }, (_, i) => ({
+        date: `202${4 + Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, "0")}-01`,
+        total: (i + 1) * 420,
+      })),
+      starsSampled: true,
+      releases: Array.from({ length: 14 }, (_, i) => ({
+        repo: "torvalds/linux",
+        date: `2026-${String((i % 12) + 1).padStart(2, "0")}-15`,
+      })),
+      prCycle: Array.from({ length: 12 }, (_, i) => ({
+        month: `2026-${String(i + 1).padStart(2, "0")}`,
+        merged: 5 + (i % 6),
+        medianHours: 20 + ((i * 13) % 60),
+      })),
+      issueFlow: Array.from({ length: 12 }, (_, i) => ({
+        month: `2026-${String(i + 1).padStart(2, "0")}`,
+        opened: 4 + (i % 5),
+        closed: 3 + (i % 6),
+      })),
+      followerHistory: Array.from({ length: 12 }, (_, i) => ({
+        date: `2026-${String(i + 1).padStart(2, "0")}-01`,
+        count: 300000 + i * 2400,
+      })),
+    },
     fetchedAt: now.toISOString(),
     source: "public_pool",
   };

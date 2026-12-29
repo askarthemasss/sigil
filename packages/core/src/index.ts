@@ -23,6 +23,7 @@ export * from "./themes/index.js";
 // GitHub
 export * from "./github/queries.js";
 export * from "./github/normalize.js";
+export * from "./github/extended.js";
 
 // Card renderers
 export { renderOverview } from "./cards/overview.js";
@@ -37,6 +38,12 @@ export { renderRhythmDial } from "./cards/rhythm-dial.js";
 export { renderPinnedLedger } from "./cards/pinned-ledger.js";
 export { renderAlmanac } from "./cards/almanac.js";
 export { renderConstellation } from "./cards/constellation.js";
+export { renderOssImpact } from "./cards/oss-impact.js";
+export { renderContributionMix } from "./cards/contribution-mix.js";
+export { renderPunchcard } from "./cards/punchcard.js";
+export { renderLanguageTrend } from "./cards/language-trend.js";
+export { renderCircadian } from "./cards/circadian.js";
+export { renderMonthlyYoy } from "./cards/monthly-yoy.js";
 export { renderBanner } from "./cards/banner.js";
 
 import type { CardId, CardRenderer } from "./types.js";
@@ -52,6 +59,12 @@ import { renderRhythmDial } from "./cards/rhythm-dial.js";
 import { renderPinnedLedger } from "./cards/pinned-ledger.js";
 import { renderAlmanac } from "./cards/almanac.js";
 import { renderConstellation } from "./cards/constellation.js";
+import { renderOssImpact } from "./cards/oss-impact.js";
+import { renderContributionMix } from "./cards/contribution-mix.js";
+import { renderPunchcard } from "./cards/punchcard.js";
+import { renderLanguageTrend } from "./cards/language-trend.js";
+import { renderCircadian } from "./cards/circadian.js";
+import { renderMonthlyYoy } from "./cards/monthly-yoy.js";
 import { renderBanner } from "./cards/banner.js";
 
 export const CARD_RENDERERS: Record<CardId, CardRenderer<any>> = {
@@ -67,5 +80,11 @@ export const CARD_RENDERERS: Record<CardId, CardRenderer<any>> = {
   "pinned-ledger": renderPinnedLedger,
   almanac: renderAlmanac,
   constellation: renderConstellation,
+  "oss-impact": renderOssImpact,
+  "contribution-mix": renderContributionMix,
+  "punchcard": renderPunchcard,
+  "language-trend": renderLanguageTrend,
+  "circadian": renderCircadian,
+  "monthly-yoy": renderMonthlyYoy,
   banner: renderBanner,
 };
