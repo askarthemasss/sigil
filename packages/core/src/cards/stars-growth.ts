@@ -1,0 +1,21 @@
+import type { CardRenderer } from "../types.js";
+import type { StarsGrowthParams } from "../params.js";
+import { openChart, unavailable, footnote, axisLine, fmt } from "./chart-helpers.js";
+import { escapeXml } from "../svg/escape.js";
+export const renderStarsGrowth: CardRenderer<StarsGrowthParams> = (input) => {
+  const { snapshot, theme } = input;
+  const b = openChart(input, "Stars Growth", "cumulative stars");
+  const data = snapshot.extended?.starsTimeline;
+  if (!data?.length) return unavailable(b, theme, "Stargazer history not collected yet");
+  const max = Math.max(...data.map((d) => d.total), 1);
+  const x0 = 44, x1 = 462, baseY = 210, topY = 66;
+  const pts = data.map((d, i) => `${(x0 + (data.length === 1 ? 0 : i / (data.length - 1)) * (x1 - x0)).toFixed(1)},${(baseY - (d.total / max) * (baseY - topY)).toFixed(1)}`);
+  b.raw(`<polygon points="${x0},${baseY} ${pts.join(" ")} ${x1},${baseY}" fill="${escapeXml(theme.colors.accent)}" fill-opacity="0.2"/>`);
+  b.raw(`<polyline points="${pts.join(" ")}" fill="none" stroke="${escapeXml(theme.colors.accent)}" stroke-width="2.5"/>`);
+  axisLine(b, theme, x0, baseY, x1);
+  b.text({ x: x0, y: baseY + 16, content: data[0]!.date, fontSize: 9, fill: theme.colors.textMuted });
+  b.text({ x: x1, y: baseY + 16, content: data[data.length - 1]!.date, fontSize: 9, fill: theme.colors.textMuted, anchor: "end" });
+  b.text({ x: x1, y: 56, content: fmt(max), fontSize: 16, fontWeight: 700, fill: theme.colors.text, anchor: "end" });
+  footnote(b, theme, snapshot.extended?.starsSampled ? "Sampled: first 100 stargazers per top repository" : "All stargazers of top repositories");
+  return b.build();
+};

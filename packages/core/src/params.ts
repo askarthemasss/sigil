@@ -97,6 +97,22 @@ export const CircadianParamsSchema = CommonParamsSchema.extend({utc_offset: z.co
 
 export const MonthlyYoyParamsSchema = CommonParamsSchema;
 
+export const StarsGrowthParamsSchema = CommonParamsSchema;
+
+export const StarsForksScatterParamsSchema = CommonParamsSchema;
+
+export const RepoBubbleMapParamsSchema = CommonParamsSchema;
+
+export const TopicRadarParamsSchema = CommonParamsSchema;
+
+export const LanguageRepoMatrixParamsSchema = CommonParamsSchema;
+
+export const ReleaseCadenceParamsSchema = CommonParamsSchema;
+
+export const RepoHealthParamsSchema = CommonParamsSchema;
+
+export const FollowerGrowthParamsSchema = CommonParamsSchema;
+
 /**
  * Schema for each card kind. The render route validates with the matching
  * schema so defaults, numeric coercion, and list transforms actually apply.
@@ -120,6 +136,14 @@ export const CARD_PARAM_SCHEMAS = {
   "language-trend": LanguageTrendParamsSchema,
   "circadian": CircadianParamsSchema,
   "monthly-yoy": MonthlyYoyParamsSchema,
+  "stars-growth": StarsGrowthParamsSchema,
+  "stars-forks-scatter": StarsForksScatterParamsSchema,
+  "repo-bubble-map": RepoBubbleMapParamsSchema,
+  "topic-radar": TopicRadarParamsSchema,
+  "language-repo-matrix": LanguageRepoMatrixParamsSchema,
+  "release-cadence": ReleaseCadenceParamsSchema,
+  "repo-health": RepoHealthParamsSchema,
+  "follower-growth": FollowerGrowthParamsSchema,
   banner: BannerParamsSchema,
 } as const satisfies Record<CardId, z.ZodTypeAny>;
 
@@ -142,3 +166,11 @@ export type PunchcardParams = z.infer<typeof PunchcardParamsSchema>;
 export type LanguageTrendParams = z.infer<typeof LanguageTrendParamsSchema>;
 export type CircadianParams = z.infer<typeof CircadianParamsSchema>;
 export type MonthlyYoyParams = z.infer<typeof MonthlyYoyParamsSchema>;
+export type StarsGrowthParams = z.infer<typeof StarsGrowthParamsSchema>;
+export type StarsForksScatterParams = z.infer<typeof StarsForksScatterParamsSchema>;
+export type RepoBubbleMapParams = z.infer<typeof RepoBubbleMapParamsSchema>;
+export type TopicRadarParams = z.infer<typeof TopicRadarParamsSchema>;
+export type LanguageRepoMatrixParams = z.infer<typeof LanguageRepoMatrixParamsSchema>;
+export type ReleaseCadenceParams = z.infer<typeof ReleaseCadenceParamsSchema>;
+export type RepoHealthParams = z.infer<typeof RepoHealthParamsSchema>;
+export type FollowerGrowthParams = z.infer<typeof FollowerGrowthParamsSchema>;
