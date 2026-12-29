@@ -24,7 +24,7 @@ export const renderLanguageTrend: CardRenderer<LanguageTrendParams> = (input) =>
       const total = q.shares.reduce((s, v) => s + v.bytes, 0) || 1;
       const share = (q.shares.find((s) => s.name === name)?.bytes ?? 0) / total;
       const yBottom = baseY - cumulative[i]! * (baseY - topY);
-      cumulative[i]! += share;
+      cumulative[i] = (cumulative[i] ?? 0) + share;
       const yTop = baseY - cumulative[i]! * (baseY - topY);
       tops.push(`${x(i).toFixed(1)},${yTop.toFixed(1)}`);
       bottoms.unshift(`${x(i).toFixed(1)},${yBottom.toFixed(1)}`);

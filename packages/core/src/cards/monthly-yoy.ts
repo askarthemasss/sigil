@@ -14,7 +14,7 @@ export const renderMonthlyYoy: CardRenderer<MonthlyYoyParams> = (input) => {
     if (!entry) return out;
     entry.days.forEach((count, i) => {
       const d = new Date(Date.UTC(entry.year, 0, 1 + i));
-      if (d.getUTCFullYear() === entry.year) out[d.getUTCMonth()]! += count;
+      if (d.getUTCFullYear() === entry.year) const m = d.getUTCMonth(); out[m] = (out[m] ?? 0) + count;
     });
     return out;
   };

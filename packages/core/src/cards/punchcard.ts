@@ -11,7 +11,7 @@ export function shiftHoursUtc(matrix: number[][], offsetHours: number): number[]
   matrix.forEach((row, day) => row.forEach((count, hour) => {
     const shifted = hour + offsetHours;
     const dayShift = Math.floor(shifted / 24);
-    out[(day + dayShift + 7) % 7]![((shifted % 24) + 24) % 24]! += count;
+    const row = out[(day + dayShift + 7) % 7]!; const h = ((shifted % 24) + 24) % 24; row[h] = (row[h] ?? 0) + count;
   }));
   return out;
 }
