@@ -6,6 +6,22 @@
   "outputDirectory": "apps/studio/dist",
   "rewrites": [
     {
+      "source": "/studio",
+      "destination": "/studio.html"
+    },
+    {
+      "source": "/themes",
+      "destination": "/themes.html"
+    },
+    {
+      "source": "/explorer",
+      "destination": "/explorer.html"
+    },
+    {
+      "source": "/docs",
+      "destination": "/docs.html"
+    },
+    {
       "source": "/((?!c/|v1/|snapshot/|health$).*)",
       "destination": "/index.html"
     }
