@@ -20,6 +20,8 @@ import {
   YEAR_CONTRIBUTIONS_QUERY,
   CardIdSchema,
   buildContributionYear,
+  buildExtendedQuery,
+  normalizeExtended,
   normalizeStatsResponse,
   resolveTheme,
   selectContributionYears,
@@ -154,6 +156,12 @@ async function fetchSnapshot(): Promise<GithubSnapshot> {
 
   const snapshot = normalizeStatsResponse(stats, topRepos, years);
   snapshot.topReposAvailable = Array.isArray(repos.user?.repositories.nodes);
+  try {
+    const ext = buildExtendedQuery(username, now);
+    snapshot.extended = normalizeExtended(await gql<any>(ext.query, ext.variables), now);
+  } catch (err) {
+    console.warn(`::warning::Extended chart data unavailable: ${String(err)}`);
+  }
   if (stats.user.avatarUrl) {
     snapshot.avatarDataUri = await fetchAvatarDataUri(stats.user.avatarUrl);
   }

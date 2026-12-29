@@ -85,6 +85,18 @@ export const ConstellationParamsSchema = CommonParamsSchema.extend({
   show_labels: z.enum(["0", "1"]).default("1"),
 });
 
+export const OssImpactParamsSchema = CommonParamsSchema.extend({orgs_count: z.coerce.number().int().min(1).max(8).default(6)});
+
+export const ContributionMixParamsSchema = CommonParamsSchema.extend({});
+
+export const PunchcardParamsSchema = CommonParamsSchema.extend({utc_offset: z.coerce.number().min(-12).max(14).default(5.5), tz_label: z.string().max(20).default("IST")});
+
+export const LanguageTrendParamsSchema = CommonParamsSchema.extend({});
+
+export const CircadianParamsSchema = CommonParamsSchema.extend({utc_offset: z.coerce.number().min(-12).max(14).default(5.5), tz_label: z.string().max(20).default("IST")});
+
+export const MonthlyYoyParamsSchema = CommonParamsSchema.extend({});
+
 /**
  * Schema for each card kind. The render route validates with the matching
  * schema so defaults, numeric coercion, and list transforms actually apply.
@@ -102,6 +114,12 @@ export const CARD_PARAM_SCHEMAS = {
   "pinned-ledger": PinnedLedgerParamsSchema,
   almanac: AlmanacParamsSchema,
   constellation: ConstellationParamsSchema,
+  "oss-impact": OssImpactParamsSchema,
+  "contribution-mix": ContributionMixParamsSchema,
+  "punchcard": PunchcardParamsSchema,
+  "language-trend": LanguageTrendParamsSchema,
+  "circadian": CircadianParamsSchema,
+  "monthly-yoy": MonthlyYoyParamsSchema,
   banner: BannerParamsSchema,
 } as const satisfies Record<CardId, z.ZodTypeAny>;
 
@@ -118,3 +136,9 @@ export type RhythmDialParams = z.infer<typeof RhythmDialParamsSchema>;
 export type PinnedLedgerParams = z.infer<typeof PinnedLedgerParamsSchema>;
 export type AlmanacParams = z.infer<typeof AlmanacParamsSchema>;
 export type ConstellationParams = z.infer<typeof ConstellationParamsSchema>;
+export type OssImpactParams = z.infer<typeof OssImpactParamsSchema>;
+export type ContributionMixParams = z.infer<typeof ContributionMixParamsSchema>;
+export type PunchcardParams = z.infer<typeof PunchcardParamsSchema>;
+export type LanguageTrendParams = z.infer<typeof LanguageTrendParamsSchema>;
+export type CircadianParams = z.infer<typeof CircadianParamsSchema>;
+export type MonthlyYoyParams = z.infer<typeof MonthlyYoyParamsSchema>;
