@@ -1,10 +1,10 @@
 # Sigil
 
-**Your developer sigil. Thirteen living cards for your GitHub profile, one line to install.**
+**Your developer sigil. Nineteen living cards for your GitHub profile, one line to install.**
 
-Sigil is an open-source (MIT) studio and edge API that turns a GitHub username into thirteen animated SVG cards: stats and rank, contribution streak, language mix, contribution heatmap, isometric skyline, activity graph, achievements, repository card, profile banner, constellation, almanac, pinned ledger, and rhythm dial. Design a pack in the studio, pick a theme, and copy the Markdown into your profile README. The pack export panel also downloads the displayed Markdown, HTML, or plain URL list locally as a file (not rendered SVG cards); live embeds still require a configured render Worker.
+Sigil is an open-source (MIT) studio and edge API that turns a GitHub username into nineteen animated SVG cards: stats and rank, contribution streak, language mix, contribution heatmap, isometric skyline, activity graph, achievements, repository card, profile banner, constellation, almanac, pinned ledger, and rhythm dial. Design a pack in the studio, pick a theme, and copy the Markdown into your profile README. The pack export panel also downloads the displayed Markdown, HTML, or plain URL list locally as a file (not rendered SVG cards); live embeds still require a configured render Worker.
 
-Thirteen profile cards, embeddable anywhere.
+Nineteen profile cards, embeddable anywhere.
 
 [![CI](https://github.com/askarthemasss/sigil/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/askarthemasss/sigil/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -14,7 +14,7 @@ Thirteen profile cards, embeddable anywhere.
 
 ## Why Sigil
 
-- **Thirteen cards, one design language.** Every card shares the same spacing, typography, and palette rules, so a pack looks intentional instead of assembled from five different tools.
+- **Nineteen cards, one design language.** Every card shares the same spacing, typography, and palette rules, so a pack looks intentional instead of assembled from five different tools.
 - **Themes are first-class.** Six built-in themes ship with WCAG AA-validated text and accent contrast, and every card supports custom color overrides. Community theme JSON is accepted through `themes/community/`.
 - **Stateless by design.** The render Worker has no database and stores no user tokens. GitHub responses are normalized in memory and cached at the edge with stale-while-revalidate.
 - **A real fallback.** The studio can fetch public GitHub data without a server, and the GitHub Action can commit static SVGs to your own repository so your profile survives an outage.
@@ -46,6 +46,12 @@ _The landing page and the studio. The studio starts with sample data until you p
 | `pinned-ledger` | Top repositories as a ledger: language, stars, forks, updated                   |
 | `almanac`       | Year in review: monthly bars, busiest month/day, streak, top language           |
 | `constellation` | Top repositories as stars sized by stars, coloured by language                  |
+| `monthly-yoy` | Contributions by month, this year vs last |
+| `circadian` | 24-hour radial commits by hour |
+| `language-trend` | Language share by quarter (approximated, labelled) |
+| `punchcard` | Weekday by hour commit heatmap |
+| `contribution-mix` | Monthly stacked commits, PRs, issues and reviews |
+| `oss-impact` | Merged PRs into other projects, ranked by org |
 
 Language parameters: `layout=bar|donut|compact`, `size_weight` and `count_weight` (relative weights between 0 and 1; at least one must be positive). Shares mix byte proportions and repository-count proportions, then rank and normalize the displayed languages. The GraphQL Worker and Action count repositories containing each language among the first 100 owned public non-fork repositories and their top 10 language entries. The anonymous Studio fallback only knows each repository’s primary language, not its byte totals; the card labels this count-only view and explicitly reports when requested data is unavailable. Older cached snapshots may have byte totals only.
 
@@ -138,7 +144,7 @@ The studio uses the same core package for previews, so the card you see locally 
 │   ├── studio/              React SPA: landing, studio, themes, docs
 │   └── render/              Hono + Cloudflare Worker render API
 ├── packages/
-│   ├── core/                Types, schemas, themes, stats, GitHub queries, thirteen SVG renderers
+│   ├── core/                Types, schemas, themes, stats, GitHub queries, nineteen SVG renderers
 │   └── action/              GitHub Action that writes static SVG cards
 ├── themes/
 │   └── community/           Community theme submissions
@@ -219,7 +225,7 @@ cp apps/render/.dev.vars.example apps/render/.dev.vars
 | `pnpm format`                       | Format the repository with Prettier                                                   |
 | `pnpm validate:themes`              | Validate theme JSON and WCAG AA text/accent contrast                                  |
 | `pnpm check:docs`                   | Verify card catalogs, scripts, local README links and canonical repository references |
-| `pnpm check:svg`                    | Render all thirteen cards, check for `NaN`, and enforce the 45 KB SVG budget          |
+| `pnpm check:svg`                    | Render all nineteen cards, check for `NaN`, and enforce the 45 KB SVG budget          |
 | `pnpm browser:install`              | Install the Chromium build used by the browser review                                 |
 | `pnpm browser:review`               | Open the repository-local Playwright CLI for a browser review                         |
 | `pnpm --filter @sigil/render dev`   | Run the render Worker locally with Wrangler                                           |
@@ -290,7 +296,7 @@ For the full walkthrough — Cloudflare API token scopes, first-deploy caveats, 
 
 ### GitHub Action
 
-The Action renders the same thirteen cards with the user's own token and commits static SVGs, so the profile keeps working without the hosted API. See [`packages/action/README.md`](packages/action/README.md) for the workflow snippet and inputs.
+The Action renders the same nineteen cards with the user's own token and commits static SVGs, so the profile keeps working without the hosted API. See [`packages/action/README.md`](packages/action/README.md) for the workflow snippet and inputs.
 
 ## Current status
 

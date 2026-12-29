@@ -54,11 +54,11 @@ Then reference the files from your profile README:
 | `username` | yes | — |
 | `theme` | no | `obsidian` |
 | `output-dir` | no | `.sigil` |
-| `cards` | no | all thirteen kinds |
+| `cards` | no | all nineteen kinds |
 
 Optional blank inputs use their documented defaults. Required inputs must contain a non-blank token and username.
 
-`cards` accepts a comma-separated list of: `overview`, `streak`, `languages`, `heatmap`, `skyline`, `activity`, `achievements`, `repo`, `rhythm-dial`, `pinned-ledger`, `almanac`, `constellation`, `banner`.
+`cards` accepts a comma-separated list of: `overview`, `streak`, `languages`, `heatmap`, `skyline`, `activity`, `achievements`, `repo`, `rhythm-dial`, `pinned-ledger`, `almanac`, `constellation`, `oss-impact`, `contribution-mix`, `punchcard`, `language-trend`, `circadian`, `monthly-yoy`, `banner`.
 
 ## Outputs
 
