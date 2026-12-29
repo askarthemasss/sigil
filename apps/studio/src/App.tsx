@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import metadata from "./seo-routes.json";
+import { site, structuredData } from "./search-schema.mjs";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { LandingPage } from "./pages/landing.js";
 import { StudioPage } from "./pages/studio.js";
@@ -13,7 +14,7 @@ export function App() {
     const route = (pathname.replace(/\/$/, "") || "/") as keyof typeof metadata;
     const value = metadata[route];
     if (!value) return;
-    const canonical = `https://sigil-cvt.pages.dev${route}`;
+    const canonical = site + route;
     document.title = value.title;
     for (const [selector, content] of [
       ['meta[name="description"]', value.description],
@@ -28,6 +29,8 @@ export function App() {
     }
     const link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (link) link.href = canonical;
+    const schema = document.querySelector<HTMLScriptElement>('script[type="application/ld+json"]');
+    if (schema) schema.textContent = JSON.stringify(structuredData(route, value.title, value.description));
   }, [pathname]);
 
   return (
