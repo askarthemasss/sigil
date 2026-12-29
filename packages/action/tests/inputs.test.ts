@@ -45,7 +45,7 @@ it("the committed Action reaches a synthetic GraphQL call with runner inputs and
   });
   expect(result.error).toBeUndefined();
   expect(result.status).toBe(1);
-  expect(result.stdout).toContain("generating 13 cards for @fixture");
+  expect(result.stdout).toContain("generating 19 cards for @fixture");
   expect(result.stderr).toContain("synthetic GraphQL boundary");
   expect(result.stderr).not.toContain("Missing required input");
 }, 30_000);
