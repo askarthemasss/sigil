@@ -48,16 +48,19 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Sigil" />
     <meta property="og:url" content="https://sigil-cvt.pages.dev/" />
-    <meta property="og:image" content="https://sigil-cvt.pages.dev/apple-touch-icon.png" />
-    <meta property="og:image:alt" content="Sigil application icon" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://sigil-cvt.pages.dev/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content="Sigil — GitHub profile cards and SVG stats" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Sigil — SVG flair for GitHub profiles" />
     <meta
       name="twitter:description"
       content="Thirteen SVG cards for your GitHub profile. Arrange a pack in the studio, pick a theme and copy an embed snippet. Open source, no signup."
     />
-    <meta name="twitter:image" content="https://sigil-cvt.pages.dev/apple-touch-icon.png" />
-    <meta name="twitter:image:alt" content="Sigil application icon" />
+    <meta name="twitter:image" content="https://sigil-cvt.pages.dev/og-image.png" />
+    <meta name="twitter:image:alt" content="Sigil — GitHub profile cards and SVG stats" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -70,9 +73,10 @@
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
       }
     </script>
-    <link rel="icon" href="/favicon.ico?v=3" sizes="16x16 32x32 48x48" />
-    <link rel="icon" href="/logo.svg?v=3" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" sizes="any" />
+    <link rel="icon" href="/favicon-96x96.png" type="image/png" sizes="96x96" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -82,6 +86,13 @@
   </head>
   <body>
     <div id="root"></div>
+    <noscript
+      ><main>
+        <h1>Sigil</h1>
+        <p>GitHub profile card studio. JavaScript is required for interactive previews.</p>
+        <a href="/docs">Documentation</a>
+      </main></noscript
+    >
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const dist = path.join(root, "dist");
-const site = "https://sigil-cvt.pages.dev";
+import { site, structuredData } from "../src/search-schema.mjs";
 const routes = JSON.parse(await fs.readFile(path.join(root, "src/seo-routes.json"), "utf8"));
 const home = await fs.readFile(path.join(dist, "index.html"), "utf8");
 const escape = (value) =>
@@ -36,6 +36,25 @@ for (const [route, { title, description }] of Object.entries(routes)) {
   ]) {
     html = meta(html, attribute, key, value);
   }
+  const schema = structuredData(route, title, description);
+  html = html.replace(
+    /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
+    () =>
+      `<script type="application/ld+json">${JSON.stringify(schema).replaceAll("<", "\\u003c")}</script>`,
+  );
+  const links = Object.entries(routes)
+    .filter(([href]) => href !== route)
+    .map(([href, page]) => `<li><a href="${escape(href)}">${escape(page.title)}</a></li>`)
+    .join("");
+  html = html.replace(
+    /<noscript\s*>[\s\S]*?<\/noscript\s*>/,
+    () =>
+      `<noscript><main style="max-width:48rem;margin:3rem auto;padding:0 1rem;font-family:system-ui;color:CanvasText;background:Canvas"><h1>${escape(title)}</h1><p>${escape(description)}</p><p>JavaScript is required for interactive previews and the API explorer.</p><nav aria-label="Sigil pages"><h2>Explore Sigil</h2><ul>${links}</ul></nav></main></noscript>`,
+  );
+  assert(html.includes(`<h1>${escape(title)}</h1>`), `Missing route fallback for ${route}`);
+  const schemaMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert(schemaMatch, `Missing structured data for ${route}`);
+  assert.deepEqual(JSON.parse(schemaMatch[1]), schema, `Structured data mismatch for ${route}`);
   assert(html.includes(`href="${url}"`), `Missing canonical for ${route}`);
   assert(
     html.includes(
