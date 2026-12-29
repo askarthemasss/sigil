@@ -7,6 +7,16 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const dist = path.join(root, "dist");
 import { site, structuredData } from "../src/search-schema.mjs";
 const routes = JSON.parse(await fs.readFile(path.join(root, "src/seo-routes.json"), "utf8"));
+// Route files must resolve before the generic SPA rewrite on Vercel.
+const config = JSON.parse(await fs.readFile(path.join(root, "../../vercel.json"), "utf8"));
+const staticRewrites = Object.keys(routes)
+  .filter((route) => route !== "/")
+  .map((route) => ({ source: route, destination: route + ".html" }));
+assert.deepEqual(
+  config.rewrites.slice(0, staticRewrites.length),
+  staticRewrites,
+  "Vercel must serve route-specific static SEO HTML before its SPA fallback",
+);
 const home = await fs.readFile(path.join(dist, "index.html"), "utf8");
 const escape = (value) =>
   value
