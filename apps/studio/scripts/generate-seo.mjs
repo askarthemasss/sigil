@@ -47,11 +47,14 @@ for (const [route, { title, description }] of Object.entries(routes)) {
     .map(([href, page]) => `<li><a href="${escape(href)}">${escape(page.title)}</a></li>`)
     .join("");
   html = html.replace(
-    /<noscript>[\s\S]*?<\/noscript>/,
+    /<noscript\s*>[\s\S]*?<\/noscript\s*>/,
     () =>
       `<noscript><main style="max-width:48rem;margin:3rem auto;padding:0 1rem;font-family:system-ui;color:CanvasText;background:Canvas"><h1>${escape(title)}</h1><p>${escape(description)}</p><p>JavaScript is required for interactive previews and the API explorer.</p><nav aria-label="Sigil pages"><h2>Explore Sigil</h2><ul>${links}</ul></nav></main></noscript>`,
   );
   assert(html.includes(`<h1>${escape(title)}</h1>`), `Missing route fallback for ${route}`);
+  const schemaMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert(schemaMatch, `Missing structured data for ${route}`);
+  assert.deepEqual(JSON.parse(schemaMatch[1]), schema, `Structured data mismatch for ${route}`);
   assert(html.includes(`href="${url}"`), `Missing canonical for ${route}`);
   assert(
     html.includes(
