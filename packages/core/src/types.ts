@@ -30,6 +30,14 @@ export type CardId =
   | "language-trend"
   | "circadian"
   | "monthly-yoy"
+  | "stars-growth"
+  | "stars-forks-scatter"
+  | "repo-bubble-map"
+  | "topic-radar"
+  | "language-repo-matrix"
+  | "release-cadence"
+  | "repo-health"
+  | "follower-growth"
   | "banner";
 
 export const CARD_IDS: CardId[] = [
@@ -51,6 +59,14 @@ export const CARD_IDS: CardId[] = [
   "language-trend",
   "circadian",
   "monthly-yoy",
+  "stars-growth",
+  "stars-forks-scatter",
+  "repo-bubble-map",
+  "topic-radar",
+  "language-repo-matrix",
+  "release-cadence",
+  "repo-health",
+  "follower-growth",
   "banner",
 ];
 
@@ -73,6 +89,14 @@ export const CardIdSchema = z.enum([
   "language-trend",
   "circadian",
   "monthly-yoy",
+  "stars-growth",
+  "stars-forks-scatter",
+  "repo-bubble-map",
+  "topic-radar",
+  "language-repo-matrix",
+  "release-cadence",
+  "repo-health",
+  "follower-growth",
   "banner",
 ]);
 

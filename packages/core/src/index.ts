@@ -44,6 +44,14 @@ export { renderPunchcard } from "./cards/punchcard.js";
 export { renderLanguageTrend } from "./cards/language-trend.js";
 export { renderCircadian } from "./cards/circadian.js";
 export { renderMonthlyYoy } from "./cards/monthly-yoy.js";
+export { renderStarsGrowth } from "./cards/stars-growth.js";
+export { renderStarsForksScatter } from "./cards/stars-forks-scatter.js";
+export { renderRepoBubbleMap } from "./cards/repo-bubble-map.js";
+export { renderTopicRadar } from "./cards/topic-radar.js";
+export { renderLanguageRepoMatrix } from "./cards/language-repo-matrix.js";
+export { renderReleaseCadence } from "./cards/release-cadence.js";
+export { renderRepoHealth } from "./cards/repo-health.js";
+export { renderFollowerGrowth } from "./cards/follower-growth.js";
 export { renderBanner } from "./cards/banner.js";
 
 import type { CardId, CardRenderer } from "./types.js";
@@ -65,6 +73,14 @@ import { renderPunchcard } from "./cards/punchcard.js";
 import { renderLanguageTrend } from "./cards/language-trend.js";
 import { renderCircadian } from "./cards/circadian.js";
 import { renderMonthlyYoy } from "./cards/monthly-yoy.js";
+import { renderStarsGrowth } from "./cards/stars-growth.js";
+import { renderStarsForksScatter } from "./cards/stars-forks-scatter.js";
+import { renderRepoBubbleMap } from "./cards/repo-bubble-map.js";
+import { renderTopicRadar } from "./cards/topic-radar.js";
+import { renderLanguageRepoMatrix } from "./cards/language-repo-matrix.js";
+import { renderReleaseCadence } from "./cards/release-cadence.js";
+import { renderRepoHealth } from "./cards/repo-health.js";
+import { renderFollowerGrowth } from "./cards/follower-growth.js";
 import { renderBanner } from "./cards/banner.js";
 
 export const CARD_RENDERERS: Record<CardId, CardRenderer<any>> = {
@@ -86,5 +102,13 @@ export const CARD_RENDERERS: Record<CardId, CardRenderer<any>> = {
   "language-trend": renderLanguageTrend,
   "circadian": renderCircadian,
   "monthly-yoy": renderMonthlyYoy,
+  "stars-growth": renderStarsGrowth,
+  "stars-forks-scatter": renderStarsForksScatter,
+  "repo-bubble-map": renderRepoBubbleMap,
+  "topic-radar": renderTopicRadar,
+  "language-repo-matrix": renderLanguageRepoMatrix,
+  "release-cadence": renderReleaseCadence,
+  "repo-health": renderRepoHealth,
+  "follower-growth": renderFollowerGrowth,
   banner: renderBanner,
 };
