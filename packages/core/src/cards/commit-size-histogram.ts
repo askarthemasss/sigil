@@ -10,7 +10,8 @@ export const renderCommitSizeHistogram: CardRenderer<CommitSizeHistogramParams> 
   const labels = ["<10", "10+", "50+", "100+", "250+", "500+", "1k+"];
   const bins = labels.map((_, i) => sizes.filter((s) => s >= edges[i]! && s < edges[i + 1]!).length);
   const sorted = [...sizes].sort((a, c) => a - c);
-  const median = sorted[Math.floor(sorted.length / 2)] ?? 0;
+  const mid = Math.floor(sorted.length / 2);
+  const median = sorted.length % 2 ? (sorted[mid] ?? 0) : ((sorted[mid - 1] ?? 0) + (sorted[mid] ?? 0)) / 2;
   const max = Math.max(...bins, 1);
   const baseY = 210, topY = 74, slot = 423 / bins.length;
   bins.forEach((value, i) => {
