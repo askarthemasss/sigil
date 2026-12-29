@@ -30,7 +30,8 @@ export function App() {
     const link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (link) link.href = canonical;
     const schema = document.querySelector<HTMLScriptElement>('script[type="application/ld+json"]');
-    if (schema) schema.textContent = JSON.stringify(structuredData(route, value.title, value.description));
+    if (schema)
+      schema.textContent = JSON.stringify(structuredData(route, value.title, value.description));
   }, [pathname]);
 
   return (

@@ -9,11 +9,13 @@ export function structuredData(route, title, description) {
     url: site + route,
     description,
     ...(route !== "/" ? { isPartOf: { "@type": "WebSite", name: "Sigil", url: site + "/" } } : {}),
-    ...(application ? {
-      applicationCategory: "DeveloperApplication",
-      operatingSystem: "Any",
-      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-    } : {}),
+    ...(application
+      ? {
+          applicationCategory: "DeveloperApplication",
+          operatingSystem: "Any",
+          offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+        }
+      : {}),
   };
   if (route !== "/") return page;
   const { "@context": context, ...app } = page;
