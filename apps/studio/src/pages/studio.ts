@@ -279,28 +279,14 @@ export function fieldsFor(card: CardId) {
                     [value]="c.params[field.key] ?? field.fallback"
                     (valueChange)="change(c, field.key, $event)"
                   />
-                } @else if (field.numeric && !field.arbitraryFraction) {
+                } @else if (field.numeric || field.arbitraryFraction) {
                   <vq-number
                     [id]="'param-' + field.key"
                     [label]="field.label"
                     [value]="numericValue(c, field.key, field.fallback)"
-                    [step]="1"
+                    [step]="field.arbitraryFraction ? 'any' : 1"
                     (valueChange)="change(c, field.key, $event === null ? '' : $event.toString())"
                   />
-                } @else if (field.arbitraryFraction) {
-                  <!-- 0.3.3 VqNumber accepts a numeric step only; keep arbitrary fractions lossless. -->
-                  <label class="block capitalize"
-                    >{{ field.label }}
-                    <input
-                      #param
-                      class="notebook-field w-full"
-                      [id]="'param-' + field.key"
-                      type="number"
-                      step="any"
-                      [value]="c.params[field.key] ?? field.fallback"
-                      (input)="change(c, field.key, param.value)"
-                    />
-                  </label>
                 } @else {
                   <vq-input
                     [id]="'param-' + field.key"

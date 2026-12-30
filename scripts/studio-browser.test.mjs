@@ -340,6 +340,16 @@ try {
     if (!expectsGrid) assert.equal(layout.singleColumnFits, true, "Mobile card width at " + width);
     assert.equal(layout.contained && layout.noOverflow, true, "Image sizing at " + width);
   }
+  // Velqora 0.3.4 supports an unrestricted numeric step for decimal parameters.
+  await button("Edit Languages from preview").click();
+  const weight = page.locator("vq-number#param-size_weight input");
+  assert.equal(await weight.getAttribute("step"), "any");
+  await weight.fill("0.123");
+  await page.waitForFunction(() => {
+    const state = JSON.parse(localStorage.getItem("sigil-studio-state")).state;
+    return state.cards.find((c) => c.card === "languages").params.size_weight === "0.123";
+  });
+  assert.match(await page.locator("pre").innerText(), /size_weight=0\.123/);
   await button("Edit Heatmap from preview").click();
   await page.locator("#param-weeks input").fill("52");
   await page.waitForFunction(() => {
