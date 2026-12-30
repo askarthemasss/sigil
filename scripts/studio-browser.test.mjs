@@ -95,6 +95,13 @@ try {
   assert.equal(await page.evaluate(() => document.activeElement.getAttribute("href")), "#main");
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => document.activeElement.id === "main");
+  await page.getByRole("link", { name: "View pack preview ↓" }).click();
+  await page.waitForFunction(() => {
+    const preview = document.querySelector("#pack-preview");
+    const header = document.querySelector("header").getBoundingClientRect().bottom;
+    const top = preview.getBoundingClientRect().top;
+    return document.activeElement === preview && top >= header && top < header + 30;
+  });
   const username = page.getByLabel("GitHub username");
   await username.fill("../bad");
   assert.equal(await button("Load").isDisabled(), true);
@@ -273,6 +280,84 @@ try {
     (await saved()).cards.map((card) => card.card),
     defaults,
   );
+  // Preview composition remains in pack order, fits the real panel width,
+  // and uses two columns when there is enough room, not a vertical-only stack.
+  for (const width of [320, 390, 768, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForFunction(
+      () =>
+        [...document.querySelectorAll(".preview-tile img")].length === 4 &&
+        [...document.querySelectorAll(".preview-tile img")].every(
+          (image) => image.naturalWidth > 0,
+        ),
+    );
+    const layout = await page.evaluate(() => {
+      const canvas = document.querySelector(".preview-canvas");
+      const tiles = [...canvas.querySelectorAll(".preview-tile")];
+      const bounds = canvas.getBoundingClientRect();
+      const panel = document.querySelector(".pack-preview-panel");
+      const first = tiles[0].getBoundingClientRect(),
+        second = tiles[1].getBoundingClientRect();
+      const third = tiles[2].getBoundingClientRect(),
+        fourth = tiles[3].getBoundingClientRect();
+      const style = getComputedStyle(canvas);
+      const contentWidth =
+        bounds.width -
+        parseFloat(style.paddingLeft) -
+        parseFloat(style.paddingRight) -
+        parseFloat(style.borderLeftWidth) -
+        parseFloat(style.borderRightWidth);
+      return {
+        cards: tiles.map((tile) => tile.getAttribute("data-card")),
+        panelWidth:
+          panel.clientWidth -
+          parseFloat(getComputedStyle(panel).paddingLeft) -
+          parseFloat(getComputedStyle(panel).paddingRight),
+        columns: style.gridTemplateColumns.split(" ").length,
+        sameRow: Math.abs(first.top - second.top) <= 2,
+        secondRowMatches: Math.abs(third.top - fourth.top) <= 2,
+        singleColumnFits: Math.abs(fourth.width - contentWidth) <= 2,
+        contained: tiles.every((tile) => {
+          const rect = tile.getBoundingClientRect(),
+            image = tile.querySelector("img"),
+            img = image.getBoundingClientRect();
+          return (
+            rect.left >= bounds.left &&
+            rect.right <= bounds.right + 1 &&
+            img.left >= rect.left - 1 &&
+            img.right <= rect.right + 1 &&
+            Math.abs(img.width / img.height - image.naturalWidth / image.naturalHeight) < 0.08
+          );
+        }),
+        noOverflow: document.documentElement.scrollWidth <= innerWidth,
+      };
+    });
+    assert.deepEqual(layout.cards, defaults);
+    const expectsGrid = layout.panelWidth >= 620;
+    assert.equal(layout.columns, expectsGrid ? 2 : 1, "Preview columns at " + width);
+    assert.equal(layout.sameRow, expectsGrid, "Preview row composition at " + width);
+    assert.equal(layout.secondRowMatches, expectsGrid, "Second row composition at " + width);
+    if (!expectsGrid) assert.equal(layout.singleColumnFits, true, "Mobile card width at " + width);
+    assert.equal(layout.contained && layout.noOverflow, true, "Image sizing at " + width);
+  }
+  await button("Edit Heatmap from preview").click();
+  await page.locator("#param-weeks input").fill("52");
+  await page.waitForFunction(() => {
+    const card = document.querySelector(".preview-tile[data-card=heatmap]");
+    const canvas = document.querySelector(".preview-canvas");
+    return (
+      card?.classList.contains("preview-tile--wide") &&
+      card.getBoundingClientRect().width > canvas.getBoundingClientRect().width * 0.8 &&
+      card.querySelector("img")?.naturalWidth > 600
+    );
+  });
+  await button("Edit Streak from preview").click();
+  assert.equal(
+    (await saved()).selectedUid,
+    (await saved()).cards.find((c) => c.card === "streak").uid,
+  );
+  await page.locator(".preview-tile--selected[data-card=streak]").waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
   for (const id of defaults) {
     const remove = button("Remove " + id);
     await remove.click();
@@ -312,6 +397,12 @@ try {
   await page.keyboard.press("Escape");
   await add.locator(".vq-panel").waitFor({ state: "hidden" });
   assert.equal(await addButton.isDisabled(), true);
+  assert.deepEqual(
+    await page
+      .locator(".preview-tile")
+      .evaluateAll((tiles) => tiles.map((tile) => tile.getAttribute("data-card"))),
+    ids,
+  );
   console.log("All 31 unique card images decoded and choices disabled");
   await go("/themes");
   await page.getByLabel("Search themes").fill("paper");

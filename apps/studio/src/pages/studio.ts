@@ -95,6 +95,12 @@ export function fieldsFor(card: CardId) {
               <h2>Pack cards</h2>
               <span class="notebook-chip">{{ s.cards.length }} cards</span>
             </div>
+            <a
+              class="notebook-btn notebook-btn--secondary w-full lg:hidden"
+              href="#pack-preview"
+              (click)="jumpToPreview($event)"
+              >View pack preview ↓</a
+            >
             <div class="rounded-lg border border-line-strong bg-parchment p-3 space-y-3">
               <vq-select
                 id="add-card"
@@ -340,24 +346,59 @@ export function fieldsFor(card: CardId) {
             }
           </section>
         </div>
-        <section class="notebook-card min-w-0 p-4 sm:p-6 lg:col-span-8">
-          <div class="row border-b border-line pb-3">
-            <h2>Pack preview ({{ s.cards.length }} cards)</h2>
-            @if (!live()) {
-              <span class="notebook-chip">Sample</span>
-            }
-            <span class="text-xs break-all">&#64;{{ s.user }} · {{ theme().name }}</span>
+        <section
+          id="pack-preview"
+          tabindex="-1"
+          class="pack-preview-panel notebook-card min-w-0 p-4 sm:p-6 lg:col-span-8"
+          aria-label="Pack preview"
+        >
+          <div class="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-4">
+            <div class="min-w-0">
+              <p class="notebook-kicker">Your composition</p>
+              <h2>Pack preview ({{ s.cards.length }} cards)</h2>
+              <p class="text-sm text-warm-grey">
+                Select a preview card to edit it. Export follows the pack order.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+              @if (!live()) {
+                <span class="notebook-chip">Sample</span>
+              }
+              <span class="text-xs break-all">&#64;{{ s.user }} · {{ theme().name }}</span>
+            </div>
           </div>
-          <div class="preview-canvas mt-4">
+          <div class="preview-canvas mt-4" aria-label="Card composition">
             @for (card of s.cards; track card.uid) {
-              <sigil-preview
-                class="block w-full max-w-[520px]"
-                [card]="card"
-                [snapshot]="snapshot()"
-                [theme]="theme()"
-              />
+              <figure
+                class="preview-tile"
+                [class.preview-tile--wide]="isWidePreview(card)"
+                [class.preview-tile--selected]="s.selectedUid === card.uid"
+                [attr.data-card]="card.card"
+              >
+                <figcaption>
+                  <button
+                    type="button"
+                    class="preview-tile__select"
+                    [attr.aria-label]="'Edit ' + cardLabel(card.card) + ' from preview'"
+                    [attr.aria-pressed]="s.selectedUid === card.uid"
+                    (click)="s.setSelectedUid(card.uid)"
+                  >
+                    <span class="preview-tile__index">{{ $index + 1 }}</span>
+                    <span class="min-w-0 break-words">{{ cardLabel(card.card) }}</span>
+                    @if (s.selectedUid === card.uid) {
+                      <span class="preview-tile__editing" aria-hidden="true">Editing</span>
+                    }
+                  </button>
+                </figcaption>
+                <sigil-preview
+                  class="block min-w-0 w-full"
+                  [card]="card"
+                  [snapshot]="snapshot()"
+                  [theme]="theme()"
+                />
+              </figure>
             } @empty {
-              <div>
+              <div class="preview-empty">
                 <h3>No cards in this pack</h3>
                 <p>Add a card in the pack settings to preview it here.</p>
               </div>
@@ -370,6 +411,24 @@ export function fieldsFor(card: CardId) {
 export class StudioPage {
   state = pack;
   ids = CARD_IDS;
+  jumpToPreview(event: Event) {
+    event.preventDefault();
+    const preview = document.getElementById("pack-preview");
+    if (!preview) return;
+    const headerBottom = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+    window.scrollTo({
+      top: Math.max(0, window.scrollY + preview.getBoundingClientRect().top - headerBottom - 12),
+      behavior: "auto",
+    });
+    preview.focus({ preventScroll: true });
+  }
+  isWidePreview(card: PackCard) {
+    if (card.card === "heatmap") {
+      const weeks = Number(card.params.weeks ?? 26);
+      return Number.isFinite(weeks) && weeks > 34;
+    }
+    return card.card === "skyline" || card.card === "banner";
+  }
   candidateCard = signal("");
   usedCards = computed(() => new Set(pack().cards.map((card) => card.card)));
   cardOptions = computed(() =>
