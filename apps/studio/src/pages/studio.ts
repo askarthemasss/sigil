@@ -1,4 +1,12 @@
-import { Component, computed, signal } from "@angular/core";
+import {
+  Component,
+  Injector,
+  afterNextRender,
+  afterRenderEffect,
+  computed,
+  inject,
+  signal,
+} from "@angular/core";
 import { VqSelect, VqInput, VqNumber, VqButton, VqDialog, VqColor } from "velqora-ui";
 import {
   BUILTIN_THEMES,
@@ -88,8 +96,22 @@ export function fieldsFor(card: CardId) {
           {{ live() ? "Showing the last loaded data." : "Showing sample data meanwhile." }}
         </p>
       }
-      <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-        <div class="notebook-card divide-y divide-line min-w-0 lg:col-span-4">
+      <div class="studio-workbench grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <div class="studio-controls notebook-card divide-y divide-line min-w-0 lg:col-span-4">
+          @if (selected(); as card) {
+            <aside class="studio-mobile-preview" aria-label="Live preview of selected card">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-medium">Live preview · {{ cardLabel(card.card) }}</span>
+                <a
+                  class="text-xs text-terracotta-ink underline"
+                  href="#pack-preview"
+                  (click)="jumpToPreview($event)"
+                  >Full pack ↓</a
+                >
+              </div>
+              <sigil-preview [card]="card" [snapshot]="snapshot()" [theme]="theme()" />
+            </aside>
+          }
           <section class="p-4 space-y-3" aria-label="Pack cards">
             <div class="row">
               <h2>Pack cards</h2>
@@ -115,8 +137,8 @@ export function fieldsFor(card: CardId) {
               />
             </div>
             <p class="text-sm text-warm-grey">
-              Choose a card to add it instantly. Added cards are unavailable; select a card below
-              to edit its options.
+              Choose a card to add it instantly. Added cards are unavailable; select a card below to
+              edit its options.
             </p>
             @for (c of s.cards; track c.uid) {
               <div
@@ -127,7 +149,7 @@ export function fieldsFor(card: CardId) {
                   class="min-w-0 break-words text-left px-2 text-sm"
                   [attr.aria-pressed]="s.selectedUid === c.uid"
                   [attr.aria-label]="'Edit ' + c.card + ' card'"
-                  (click)="s.setSelectedUid(c.uid)"
+                  (click)="editCard(c.uid)"
                 >
                   <span class="block">{{ cardLabel(c.card) }}</span>
                   @if (s.selectedUid === c.uid) {
@@ -184,6 +206,42 @@ export function fieldsFor(card: CardId) {
                   Undo
                 </vq-button>
               </div>
+            }
+          </section>
+          <section id="card-options" class="p-4 space-y-4" aria-label="Card options">
+            @if (selected(); as c) {
+              <div>
+                <h2>{{ cardLabel(c.card) }} options</h2>
+                <p class="text-sm text-warm-grey">Customize the selected card.</p>
+              </div>
+              @for (field of fields(); track field.key) {
+                @if (field.options.length) {
+                  <vq-select
+                    [label]="field.label"
+                    [options]="field.options"
+                    [value]="c.params[field.key] ?? field.fallback"
+                    (valueChange)="change(c, field.key, $event)"
+                  />
+                } @else if (field.numeric || field.arbitraryFraction) {
+                  <vq-number
+                    [id]="'param-' + field.key"
+                    [label]="field.label"
+                    [value]="numericValue(c, field.key, field.fallback)"
+                    [step]="field.arbitraryFraction ? 'any' : 1"
+                    (valueChange)="change(c, field.key, $event === null ? '' : $event.toString())"
+                  />
+                } @else {
+                  <vq-input
+                    [id]="'param-' + field.key"
+                    [label]="field.label"
+                    [value]="c.params[field.key] ?? field.fallback"
+                    (valueChange)="change(c, field.key, $event)"
+                  />
+                }
+              }
+            } @else {
+              <h2>Card options</h2>
+              <p class="text-sm">Choose a card from your pack to customize it.</p>
             }
           </section>
           <section class="space-y-4 p-4">
@@ -254,7 +312,9 @@ export function fieldsFor(card: CardId) {
                       [value]="theme().colors[key]"
                       (valueChange)="colorChange(key, $event)"
                     />
-                    <span class="block font-mono text-xs text-warm-grey">{{ theme().colors[key] }}</span>
+                    <span class="block font-mono text-xs text-warm-grey">{{
+                      theme().colors[key]
+                    }}</span>
                     <vq-button
                       variant="quiet"
                       shape="pill"
@@ -268,42 +328,6 @@ export function fieldsFor(card: CardId) {
                 }
               </div>
             </fieldset>
-          </section>
-          <section class="p-4 space-y-4" aria-label="Card options">
-            @if (selected(); as c) {
-              <div>
-                <h2>{{ cardLabel(c.card) }} options</h2>
-                <p class="text-sm text-warm-grey">Customize the selected card.</p>
-              </div>
-              @for (field of fields(); track field.key) {
-                @if (field.options.length) {
-                  <vq-select
-                    [label]="field.label"
-                    [options]="field.options"
-                    [value]="c.params[field.key] ?? field.fallback"
-                    (valueChange)="change(c, field.key, $event)"
-                  />
-                } @else if (field.numeric || field.arbitraryFraction) {
-                  <vq-number
-                    [id]="'param-' + field.key"
-                    [label]="field.label"
-                    [value]="numericValue(c, field.key, field.fallback)"
-                    [step]="field.arbitraryFraction ? 'any' : 1"
-                    (valueChange)="change(c, field.key, $event === null ? '' : $event.toString())"
-                  />
-                } @else {
-                  <vq-input
-                    [id]="'param-' + field.key"
-                    [label]="field.label"
-                    [value]="c.params[field.key] ?? field.fallback"
-                    (valueChange)="change(c, field.key, $event)"
-                  />
-                }
-              }
-            } @else {
-              <h2>Card options</h2>
-              <p class="text-sm">Choose a card from your pack to customize it.</p>
-            }
           </section>
           <section class="p-4 space-y-3">
             <h2>Export</h2>
@@ -357,7 +381,7 @@ export function fieldsFor(card: CardId) {
               <span class="text-xs break-all">&#64;{{ s.user }} · {{ theme().name }}</span>
             </div>
           </div>
-          <div class="preview-canvas mt-4" aria-label="Card composition">
+          <div class="preview-canvas mt-4" tabindex="0" aria-label="Card composition">
             @for (card of s.cards; track card.uid) {
               <figure
                 class="preview-tile"
@@ -371,7 +395,7 @@ export function fieldsFor(card: CardId) {
                     class="preview-tile__select"
                     [attr.aria-label]="'Edit ' + cardLabel(card.card) + ' from preview'"
                     [attr.aria-pressed]="s.selectedUid === card.uid"
-                    (click)="s.setSelectedUid(card.uid)"
+                    (click)="editCard(card.uid)"
                   >
                     <span class="preview-tile__index">{{ $index + 1 }}</span>
                     <span class="min-w-0 break-words">{{ cardLabel(card.card) }}</span>
@@ -401,6 +425,69 @@ export function fieldsFor(card: CardId) {
 export class StudioPage {
   state = pack;
   ids = CARD_IDS;
+  private headerObserver?: ResizeObserver;
+  private injector = inject(Injector);
+  selectedPosition = computed(() => {
+    const state = pack();
+    return state.cards.findIndex((card) => card.uid === state.selectedUid);
+  });
+  selectedUid = computed(() => pack().selectedUid);
+  constructor() {
+    afterNextRender(() => {
+      const header = document.querySelector("header");
+      const workbench = document.querySelector<HTMLElement>(".studio-workbench");
+      if (!header || !workbench) return;
+      const size = () => {
+        workbench.style.setProperty(
+          "--studio-sticky-top",
+          header.getBoundingClientRect().height + 12 + "px",
+        );
+        this.revealSelectedPreview();
+      };
+      size();
+      this.headerObserver = new ResizeObserver(size);
+      this.headerObserver.observe(header);
+    });
+    afterRenderEffect(() => {
+      this.selectedUid();
+      this.selectedPosition();
+      this.revealSelectedPreview();
+    });
+  }
+  private revealSelectedPreview() {
+    if (!window.matchMedia("(min-width: 1024px) and (min-height: 550px)").matches) return;
+    const canvas = document.querySelector<HTMLElement>(".preview-canvas");
+    const tile = document.querySelector<HTMLElement>(".preview-tile--selected");
+    if (!canvas || !tile) return;
+    const viewport = canvas.getBoundingClientRect();
+    const card = tile.getBoundingClientRect();
+    if (card.top < viewport.top || card.bottom > viewport.bottom) {
+      canvas.scrollTo({
+        top: canvas.scrollTop + card.top - viewport.top - 12,
+        behavior: "auto",
+      });
+    }
+  }
+  editCard(uid: string) {
+    pack().setSelectedUid(uid);
+    // Move only the page, never the independently scrolling composition.
+    afterNextRender(
+      () => {
+        const section = document.getElementById("card-options");
+        if (!section) return;
+        const header = document.querySelector("header")?.getBoundingClientRect().height ?? 0;
+        const dock = document.querySelector<HTMLElement>(".studio-mobile-preview");
+        const dockHeight = dock?.offsetHeight ?? 0;
+        const top = Math.max(
+          0,
+          window.scrollY + section.getBoundingClientRect().top - header - dockHeight - 24,
+        );
+        window.scrollTo({ top, behavior: "auto" });
+        this.revealSelectedPreview();
+      },
+      { injector: this.injector },
+    );
+  }
   jumpToPreview(event: Event) {
     event.preventDefault();
     const preview = document.getElementById("pack-preview");
@@ -485,6 +572,7 @@ export class StudioPage {
     }
   }
   ngOnDestroy() {
+    this.headerObserver?.disconnect();
     this.controller?.abort();
   }
   restoreDefaults() {

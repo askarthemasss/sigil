@@ -149,10 +149,28 @@ try {
   await page.locator("#param-text input").fill("123abc");
   await page.locator("pre").filter({ hasText: "text=123abc" }).waitFor();
   assert.match(
-    decodeURIComponent(await page.locator("sigil-preview img").first().getAttribute("src")),
+    decodeURIComponent(
+      await page.locator("#pack-preview sigil-preview img").first().getAttribute("src"),
+    ),
     /#123abc/,
   );
   assert.match(await page.locator("pre").innerText(), /text=123abc/);
+  // While editing on mobile the selected card is visible without jumping back
+  // to the full composition; it reflects the same render input.
+  await page.locator("#card-options").evaluate((section) => {
+    window.scrollTo(0, window.scrollY + section.getBoundingClientRect().top - 300);
+  });
+  await page.waitForFunction(() => {
+    const dock = document.querySelector(".studio-mobile-preview");
+    const header = document.querySelector("header").getBoundingClientRect().bottom;
+    const bounds = dock.getBoundingClientRect();
+    return (
+      bounds.top >= header &&
+      bounds.top <= header + 24 &&
+      bounds.bottom < innerHeight &&
+      decodeURIComponent(dock.querySelector("img").src).includes("#123abc")
+    );
+  });
   const trigger = page
     .locator("vq-select")
     .filter({ hasText: "Show rank badge" })
@@ -209,8 +227,9 @@ try {
   await button("Reset background color").click();
   await page.waitForFunction((hex) => {
     const state = JSON.parse(localStorage.getItem("sigil-studio-state")).state;
-    return state.overrides.bg === undefined &&
-      document.querySelector("#override-bg input").value === hex;
+    return (
+      state.overrides.bg === undefined && document.querySelector("#override-bg input").value === hex
+    );
   }, defaultBackground);
   // The signal changes during the click, before Angular paints the new snippet.
   // Wait for both the active control and its output before sampling the expected bytes.
@@ -363,7 +382,19 @@ try {
     assert.equal(layout.contained && layout.noOverflow, true, "Image sizing at " + width);
   }
   // Velqora 0.3.4 supports an unrestricted numeric step for decimal parameters.
+  await page.setViewportSize({ width: 1440, height: 900 });
   await button("Edit Languages from preview").click();
+  await page.waitForFunction(() => {
+    const panel = document.querySelector("#pack-preview").getBoundingClientRect();
+    const header = document.querySelector("header").getBoundingClientRect().bottom;
+    const options = document.querySelector("#card-options").getBoundingClientRect();
+    return (
+      panel.top >= header &&
+      panel.top <= header + 24 &&
+      panel.bottom <= innerHeight &&
+      options.top >= header
+    );
+  });
   const weight = page.locator("vq-number#param-size_weight input");
   assert.equal(await weight.getAttribute("step"), "any");
   await weight.fill("0.123");
@@ -427,7 +458,7 @@ try {
     ids,
   );
   await page.waitForFunction(() => {
-    const imgs = [...document.querySelectorAll("sigil-preview img")];
+    const imgs = [...document.querySelectorAll("#pack-preview sigil-preview img")];
     return imgs.length === 31 && imgs.every((img) => img.naturalWidth > 0);
   });
   await add.locator(".vq-trigger").click();
@@ -443,6 +474,26 @@ try {
       .evaluateAll((tiles) => tiles.map((tile) => tile.getAttribute("data-card"))),
     ids,
   );
+  // Even deep in a 31-card composition, the edited card is visible in
+  // the independently scrolling desktop preview, without scrolling the page back.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await button("Edit " + ids[ids.length - 1] + " card").click();
+  await page.waitForFunction(() => {
+    const canvas = document.querySelector(".preview-canvas");
+    const bounds = canvas.getBoundingClientRect();
+    const card = document.querySelector(".preview-tile--selected").getBoundingClientRect();
+    const panel = document.querySelector("#pack-preview").getBoundingClientRect();
+    const header = document.querySelector("header").getBoundingClientRect().bottom;
+    return (
+      canvas.scrollHeight > canvas.clientHeight &&
+      canvas.scrollTop > 0 &&
+      panel.top >= header &&
+      panel.top <= header + 24 &&
+      panel.bottom <= innerHeight &&
+      card.top >= bounds.top - 1 &&
+      card.top < bounds.bottom
+    );
+  });
   console.log("All 31 unique card images decoded and choices disabled");
   await go("/themes");
   await page.getByLabel("Search themes").fill("paper");
