@@ -49,6 +49,7 @@ export function createPackState(set: UpdatePack): ExtendedStudioState {
 
     addCard: (card) =>
       set((s) => {
+        if (s.cards.some((entry) => entry.card === card)) return {};
         const newCard: PackCard = {
           uid: makeUid(card),
           card,
@@ -99,6 +100,7 @@ export function createPackState(set: UpdatePack): ExtendedStudioState {
     setExportFormat: (exportFormat) => set({ exportFormat }),
     restoreCard: (card, index) =>
       set((s) => {
+        if (s.cards.some((entry) => entry.uid === card.uid || entry.card === card.card)) return {};
         const nextCards = [...s.cards];
         nextCards.splice(Math.max(0, Math.min(index, nextCards.length)), 0, card);
         return { cards: nextCards, selectedUid: card.uid };

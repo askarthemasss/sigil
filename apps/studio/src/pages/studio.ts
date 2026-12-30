@@ -100,7 +100,7 @@ export function fieldsFor(card: CardId) {
                 id="add-card"
                 label="Choose a card"
                 placeholder="Choose from 31 cards…"
-                [options]="cardOptions"
+                [options]="cardOptions()"
                 [searchable]="true"
                 [required]="true"
                 searchPlaceholder="Search cards"
@@ -110,12 +110,15 @@ export function fieldsFor(card: CardId) {
               <vq-button
                 shape="pill"
                 [block]="true"
-                [disabled]="!candidateCard()"
+                [disabled]="!canAddCard()"
                 (pressed)="addCard(candidateCard())"
                 >Add card to pack</vq-button
               >
             </div>
-            <p class="text-sm text-warm-grey">Select a card below to edit its options.</p>
+            <p class="text-sm text-warm-grey">
+              Added cards are unavailable. Remove a card to add it again. Select a card below to
+              edit its options.
+            </p>
             @for (c of s.cards; track c.uid) {
               <div
                 class="pack-row rounded-lg border border-line"
@@ -169,11 +172,15 @@ export function fieldsFor(card: CardId) {
             }
             @if (removed; as item) {
               <div role="status" class="row">
-                {{ item.card.card }} removed
+                {{ cardLabel(item.card.card) }} removed
+                @if (isAdded(item.card.card)) {
+                  <span class="text-xs">This card is already in your pack.</span>
+                }
                 <vq-button
                   shape="pill"
                   variant="outline"
-                  (pressed)="s.restoreCard(item.card, item.index); removed = null"
+                  [disabled]="isAdded(item.card.card)"
+                  (pressed)="undoRemoval()"
                 >
                   Undo
                 </vq-button>
@@ -363,8 +370,19 @@ export function fieldsFor(card: CardId) {
 export class StudioPage {
   state = pack;
   ids = CARD_IDS;
-  cardOptions = CARD_IDS.map((id) => ({ id, label: this.cardLabel(id) }));
   candidateCard = signal("");
+  usedCards = computed(() => new Set(pack().cards.map((card) => card.card)));
+  cardOptions = computed(() =>
+    CARD_IDS.map((id) => ({
+      id,
+      label: this.cardLabel(id) + (this.isAdded(id) ? " · Added" : ""),
+      disabled: this.isAdded(id),
+    })),
+  );
+  canAddCard = computed(() => {
+    const id = this.candidateCard() as CardId;
+    return this.ids.includes(id) && !this.isAdded(id);
+  });
   themes = Object.values(BUILTIN_THEMES);
   colors = ["accent", "bg"] as const;
   formats = [
@@ -461,8 +479,17 @@ export class StudioPage {
     const raw = c.params[key] ?? fallback;
     return raw === "" || !Number.isFinite(Number(raw)) ? null : Number(raw);
   }
+  isAdded(id: CardId) {
+    return this.usedCards().has(id);
+  }
+  undoRemoval() {
+    const item = this.removed;
+    if (!item || this.isAdded(item.card.card)) return;
+    pack().restoreCard(item.card, item.index);
+    this.removed = null;
+  }
   addCard(id: string) {
-    if (!this.ids.includes(id as CardId)) return;
+    if (!this.ids.includes(id as CardId) || this.isAdded(id as CardId)) return;
     pack().addCard(id as CardId);
     this.candidateCard.set("");
   }

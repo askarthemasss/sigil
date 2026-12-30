@@ -111,7 +111,16 @@ try {
   await add.locator(".vq-trigger").click();
   const options = add.locator(".vq-option");
   await options.nth(30).waitFor();
-  const labels = (await options.allTextContents()).map((label) => label.trim());
+  const labels = (await options.allTextContents()).map((label) =>
+    label.trim().replace(/ · Added$/, ""),
+  );
+  for (const name of ["Overview", "Streak", "Languages", "Heatmap"]) {
+    const existing = options.filter({ hasText: name + " · Added" });
+    await existing.waitFor();
+    assert.equal(await existing.isDisabled(), true);
+    await existing.evaluate((el) => el.click());
+  }
+  assert.equal(await addButton.isDisabled(), true);
   const ids = labels.map((label) => label.toLowerCase().replaceAll(" ", "-"));
   assert.equal(ids.length, 31);
   await add.locator("input[type=search]").fill("stars");
@@ -210,12 +219,24 @@ try {
   assert.deepEqual(await cardOrder(), movedOrder);
   await button("Remove overview").press("Enter");
   assert.deepEqual(await cardOrder(), ["streak", "languages", "heatmap"]);
+  await add.locator(".vq-trigger").click();
+  const restoredChoice = options.filter({ hasText: /^\s*Overview\s*$/ });
+  await restoredChoice.waitFor();
+  assert.equal(await restoredChoice.isDisabled(), false);
+  await page.keyboard.press("Escape");
+  await add.locator(".vq-panel").waitFor({ state: "hidden" });
   await button("Undo").press("Enter");
   assert.deepEqual(await cardOrder(), movedOrder);
   assert.deepEqual((await saved()).cards[1], overviewBefore);
   assert.equal((await saved()).selectedUid, overviewBefore.uid);
   await button("Remove overview").waitFor();
   await button("Undo").waitFor({ state: "detached" });
+  await add.locator(".vq-trigger").click();
+  const addedAgain = options.filter({ hasText: "Overview · Added" });
+  await addedAgain.waitFor();
+  assert.equal(await addedAgain.isDisabled(), true);
+  await page.keyboard.press("Escape");
+  await add.locator(".vq-panel").waitFor({ state: "hidden" });
   // Deliver two actions within a single task, before Angular can repaint the
   // keyed rows. Undo must restore the live position, not the stale template index.
   await page.evaluate(() => {
@@ -265,8 +286,16 @@ try {
     await options
       .filter({ hasText: new RegExp("^\\s*" + labels[ids.indexOf(id)] + "\\s*$") })
       .click();
-    await addButton.click();
+    if (id === ids[0]) {
+      await addButton.evaluate((el) => {
+        el.click();
+        el.click();
+      });
+    } else {
+      await addButton.click();
+    }
     await button("Remove " + id).waitFor();
+    assert.equal((await cardOrder()).filter((entry) => entry === id).length, 1);
   }
   assert.deepEqual(
     (await saved()).cards.map((c) => c.card),
@@ -276,7 +305,14 @@ try {
     const imgs = [...document.querySelectorAll("sigil-preview img")];
     return imgs.length === 31 && imgs.every((img) => img.naturalWidth > 0);
   });
-  console.log("All 31 card images decoded");
+  await add.locator(".vq-trigger").click();
+  await options.nth(30).waitFor();
+  assert.equal(await options.count(), 31);
+  assert.equal(await add.locator(".vq-option:disabled").count(), 31);
+  await page.keyboard.press("Escape");
+  await add.locator(".vq-panel").waitFor({ state: "hidden" });
+  assert.equal(await addButton.isDisabled(), true);
+  console.log("All 31 unique card images decoded and choices disabled");
   await go("/themes");
   await page.getByLabel("Search themes").fill("paper");
   await page.waitForURL("**/themes?q=paper");
