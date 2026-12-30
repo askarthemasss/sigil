@@ -1,0 +1,191 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { chromium } from "playwright";
+const base = process.env.SIGIL_PREVIEW_URL ?? "http://127.0.0.1:4178";
+const meta = JSON.parse(readFileSync("apps/studio/src/seo-routes.json", "utf8"));
+const browser = await chromium.launch({
+  ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
+});
+try {
+  const page = await browser.newPage({
+    reducedMotion: "reduce",
+    permissions: ["clipboard-read", "clipboard-write"],
+  });
+  page.setDefaultTimeout(10000);
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error" && !m.text().includes("Failed to load resource"))
+      errors.push(m.text());
+  });
+  const requests = [];
+  await page.route(/^https:/, (route) => {
+    const url = new URL(route.request().url());
+    if (!url.hostname.includes("github")) return route.fulfill({ body: "" });
+    requests.push(url.pathname);
+    if (url.pathname === "/users/missing")
+      return route.fulfill({ status: 404, json: { message: "Not Found" } });
+    return route.fulfill({
+      json:
+        url.pathname === "/users/fixture"
+          ? {
+              id: 1,
+              login: "fixture",
+              name: "Fixture",
+              created_at: "2020-01-01T00:00:00Z",
+              avatar_url: "",
+              followers: 2,
+              following: 3,
+              public_repos: 0,
+              public_gists: 0,
+            }
+          : url.pathname.startsWith("/search")
+            ? { total_count: 0, items: [] }
+            : url.pathname.startsWith("/v4")
+              ? { total: {}, contributions: [] }
+              : [],
+    });
+  });
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  const go = async (path) => {
+    const response = await page.goto(base + path);
+    assert.equal(response.status(), 200);
+    await page.locator("h1").waitFor();
+    assert.equal(await page.title(), meta[path].title);
+  };
+  if (!process.env.SKIP_MATRIX) {
+    for (const mode of ["light", "dark"]) {
+      await page.emulateMedia({ colorScheme: mode });
+      for (const path of Object.keys(meta)) {
+        await go(path);
+        assert.equal(await page.locator("html").getAttribute("data-theme"), mode);
+        assert.equal(await page.locator("main").count(), 1);
+        assert.equal(
+          await page.locator("link[rel=canonical]").getAttribute("href"),
+          "https://sigil-cvt.pages.dev" + path,
+        );
+        for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
+          await page.setViewportSize({ width, height: 900 });
+          const issues = await page.evaluate(() => {
+            const problems = [];
+            if (document.documentElement.scrollWidth > innerWidth)
+              problems.push("width " + document.documentElement.scrollWidth);
+            for (const el of document.querySelectorAll("input,select,button,a")) {
+              if (!el.offsetWidth) continue;
+              if (!(
+                el.getAttribute("aria-label") ||
+                el.innerText.trim() ||
+                el.labels?.length ||
+                el.getAttribute("aria-labelledby")
+              ))
+                problems.push("name " + el.outerHTML.slice(0, 100));
+            }
+            return problems;
+          });
+          if (issues.length) errors.push({ path, width, mode, issues });
+        }
+        console.log(mode, path, "7 widths");
+      }
+    }
+    assert.deepEqual(errors, []);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await go("/studio");
+  await page.keyboard.press("Tab");
+  assert.equal(await page.evaluate(() => document.activeElement.getAttribute("href")), "#main");
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.activeElement.id === "main");
+  const username = page.getByLabel("GitHub username");
+  await username.fill("../bad");
+  assert.equal(await button("Load").isDisabled(), true);
+  await username.fill("fixture");
+  assert.equal(requests.length, 0);
+  await button("Load").click();
+  await page.getByText("Live data for @fixture").waitFor();
+  await username.fill("missing");
+  await button("Load").click();
+  await page.getByText(/No GitHub user named/).waitFor();
+  const add = page.locator("#add-card");
+  const ids = await add
+    .locator("option")
+    .evaluateAll((nodes) => nodes.map((n) => n.value).filter(Boolean));
+  assert.equal(ids.length, 31);
+  const saved = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem("sigil-studio-state")).state);
+  await page.locator("#param-text").fill("123abc");
+  assert.match(
+    decodeURIComponent(await page.locator("sigil-preview img").first().getAttribute("src")),
+    /#123abc/,
+  );
+  assert.match(await page.locator("pre").innerText(), /text=123abc/);
+  const trigger = page
+    .locator("vq-select")
+    .filter({ hasText: "Show rank badge" })
+    .locator(".vq-trigger");
+  for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    await trigger.click();
+    const panel = page.locator(":popover-open");
+    await panel.waitFor();
+    await page.waitForFunction(() => {
+      const box = document.querySelector(":popover-open")?.getBoundingClientRect();
+      return (
+        box && box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight
+      );
+    });
+    await page.keyboard.press("Escape");
+    await panel.waitFor({ state: "hidden" });
+  }
+  await trigger.click();
+  await page.locator(":popover-open").getByText("Disabled", { exact: true }).click();
+  assert.equal((await saved()).cards[0].params.show_rank, "0");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator("#override-accent").fill("aabbcc");
+  for (const label of ["HTML", "URLs", "Markdown"]) {
+    await button(label).click();
+    const code = await page.locator("pre").innerText();
+    assert.match(code, /accent=aabbcc/);
+    await button("Copy Embed snippet").click();
+    await page.getByText("Copied", { exact: true }).waitFor();
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), code);
+    const pending = page.waitForEvent("download");
+    await button("Download snippet").click();
+    const file = await pending;
+    assert.equal(readFileSync(await file.path(), "utf8"), code);
+  }
+  await button("Move overview down").press("Enter");
+  await button("Remove overview").press("Enter");
+  await button("Undo").press("Enter");
+  assert.equal((await saved()).cards[1].card, "overview");
+  const before = await page.locator("html").getAttribute("data-theme");
+  await page.locator(".theme-toggle").press("Enter");
+  await page.reload();
+  assert.notEqual(await page.locator("html").getAttribute("data-theme"), before);
+  await page.locator("#github-username").waitFor();
+  assert.equal(await username.inputValue(), "missing");
+  await button("Reset").click();
+  await button("Reset pack").click();
+  while (await page.locator(".pack-row").count())
+    await page.locator(".pack-row button:last-child").first().click();
+  await page.getByText("No cards in this pack").waitFor();
+  for (const id of ids) await add.selectOption(id);
+  assert.deepEqual(
+    (await saved()).cards.map((c) => c.card),
+    ids,
+  );
+  await page.waitForFunction(() => {
+    const imgs = [...document.querySelectorAll("sigil-preview img")];
+    return imgs.length === 31 && imgs.every((img) => img.naturalWidth > 0);
+  });
+  console.log("All 31 card images decoded");
+  await go("/themes");
+  await page.getByLabel("Search themes").fill("paper");
+  await page.waitForURL("**/themes?q=paper");
+  await page.locator("article button").first().click();
+  await page.waitForURL("**/studio");
+  assert.equal((await saved()).theme, "paper");
+  assert.deepEqual(errors, []);
+  console.log("Studio interactions passed");
+} finally {
+  await browser.close();
+}
