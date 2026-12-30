@@ -56,9 +56,26 @@ const failed = signal(false);
             (click)="toggle()"
             [attr.aria-label]="'Switch to ' + (theme() === 'dark' ? 'light' : 'dark') + ' theme'"
           >
-            <span class="theme-toggle__disc" aria-hidden="true">{{
-              theme() === "dark" ? "☾" : "☀"
-            }}</span
+            <span class="theme-toggle__disc" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                class="theme-toggle__icon theme-toggle__icon--light"
+              >
+                <circle cx="12" cy="12" r="5" />
+                <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" />
+              </svg>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                class="theme-toggle__icon theme-toggle__icon--dark"
+              >
+                <path d="M9 2a10 10 0 1 0 13 13A10 10 0 0 1 9 2Z" />
+              </svg> </span
             ><span class="theme-toggle__text">{{
               theme() === "dark" ? "day mode" : "night mode"
             }}</span>

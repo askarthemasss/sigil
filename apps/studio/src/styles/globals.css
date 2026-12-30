@@ -899,3 +899,21 @@
     color: inherit;
   }
 }
+
+@layer components {
+  :where(main button, main input, main select, main a) {
+    scroll-margin-top: 8rem;
+  }
+  .pack-row button:focus-visible {
+    outline-offset: -3px;
+  }
+  .notebook-btn[aria-pressed="true"] {
+    border-color: var(--terracotta-ink);
+    background: var(--blush);
+  }
+  @media (max-width: 380px) {
+    .segmented__btn {
+      padding-inline: 0.55rem;
+    }
+  }
+}

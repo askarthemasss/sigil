@@ -22,6 +22,7 @@ import type { PackCard } from "../types.js";
 
 const snapshots = signal(new Map<string, GithubSnapshot>());
 const names: Record<string, string> = {
+  text: "Text color (6 hex digits, no #)",
   show_rank: "Show rank badge",
   hide_longest_streak: "Hide longest streak",
   langs_count: "Max languages",
@@ -341,11 +342,14 @@ export class StudioPage {
   draft = pack().user;
   drafts = { accent: pack().overrides.accent ?? "", bg: pack().overrides.bg ?? "" };
   selected = computed(() => pack().cards.find((c) => c.uid === pack().selectedUid));
+  selectedKind = computed(() => this.selected()?.card);
   fields = computed(() => {
-    const c = this.selected();
-    return c ? fieldsFor(c.card) : [];
+    const kind = this.selectedKind();
+    return kind ? fieldsFor(kind) : [];
   });
-  theme = computed(() => resolveTheme(pack().theme, pack().overrides));
+  themeId = computed(() => pack().theme);
+  overrides = computed(() => pack().overrides);
+  theme = computed(() => resolveTheme(this.themeId(), this.overrides()));
   handle = computed(() => pack().user);
   live = computed(() => snapshots().get(this.handle().toLowerCase()));
   snapshot = computed(() => this.live() ?? getDemoSnapshot(this.handle()));

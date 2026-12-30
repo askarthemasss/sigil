@@ -41,7 +41,13 @@ export function download(filename: string, content: string, type = "text/plain;c
   selector: "sigil-code",
   template: ` <div class="flex flex-wrap items-center justify-between gap-2 my-2">
       <span class="notebook-kicker">{{ label }}</span>
-      <button class="notebook-btn notebook-btn--secondary" (click)="copy()">Copy</button>
+      <button
+        class="notebook-btn notebook-btn--secondary"
+        [attr.aria-label]="'Copy ' + label"
+        (click)="copy()"
+      >
+        Copy
+      </button>
     </div>
     <span role="status">{{ last() === code ? message() : "" }}</span>
     <pre
