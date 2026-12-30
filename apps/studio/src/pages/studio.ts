@@ -228,7 +228,7 @@ export function fieldsFor(card: CardId) {
                 <option [value]="id">{{ id }}</option>
               }
             </select>
-            @for (c of s.cards; track c.uid; let i = $index) {
+            @for (c of s.cards; track c.uid) {
               <div
                 class="pack-row rounded-lg border border-line"
                 [class.bg-blush]="s.selectedUid === c.uid"
@@ -243,18 +243,18 @@ export function fieldsFor(card: CardId) {
                 <button
                   [attr.aria-label]="'Move ' + c.card + ' up'"
                   [disabled]="$first"
-                  (click)="s.moveCard(i, i - 1)"
+                  (click)="move(c.uid, -1)"
                 >
                   ↑
                 </button>
                 <button
                   [attr.aria-label]="'Move ' + c.card + ' down'"
                   [disabled]="$last"
-                  (click)="s.moveCard(i, i + 1)"
+                  (click)="move(c.uid, 1)"
                 >
                   ↓
                 </button>
-                <button [attr.aria-label]="'Remove ' + c.card" (click)="remove(c, i)">×</button>
+                <button [attr.aria-label]="'Remove ' + c.card" (click)="remove(c.uid)">×</button>
               </div>
             } @empty {
               <p>Add a card to start your pack.</p>
@@ -419,9 +419,20 @@ export class StudioPage {
   addCard(id: string) {
     if (id) pack().addCard(id as CardId);
   }
-  remove(card: PackCard, index: number) {
+  move(uid: string, direction: -1 | 1) {
+    const current = pack();
+    const index = current.cards.findIndex((card) => card.uid === uid);
+    if (index >= 0) current.moveCard(index, index + direction);
+  }
+  remove(uid: string) {
+    // A second action can run before Angular refreshes the keyed rows. Resolve
+    // the position and card parameters from the live pack, not the rendered row.
+    const current = pack();
+    const index = current.cards.findIndex((card) => card.uid === uid);
+    const card = current.cards[index];
+    if (!card) return;
     this.removed = { card, index };
-    pack().removeCard(card.uid);
+    current.removeCard(uid);
   }
   save() {
     const file = this.file();
