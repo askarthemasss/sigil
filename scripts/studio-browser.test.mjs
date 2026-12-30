@@ -104,8 +104,13 @@ try {
   });
   const username = page.getByLabel("GitHub username");
   await username.fill("../bad");
-  assert.equal(await button("Load").isDisabled(), true);
+  // Angular renders the disabled input binding on its next change-detection pass.
+  // Also force a native submit to test the application guard independently of rendering.
+  await username.evaluate((input) => input.closest("form").requestSubmit());
+  await button("Load").and(page.locator("button:disabled")).waitFor();
+  assert.equal(requests.length, 0);
   await username.fill("fixture");
+  await button("Load").and(page.locator("button:not(:disabled)")).waitFor();
   assert.equal(requests.length, 0);
   await button("Load").click();
   await page.getByText("Live data for @fixture").waitFor();

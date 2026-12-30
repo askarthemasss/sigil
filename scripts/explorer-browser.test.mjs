@@ -76,8 +76,10 @@ try {
   }
   await page.setViewportSize({ width: 1440, height: 900 });
   await input.fill("../bad");
-  assert.equal(await page.getByRole("button", { name: "Load Profile" }).isDisabled(), true);
-  await page.getByLabel("GitHub username").fill("octocat");
+  await load.and(page.locator("button:disabled")).waitFor();
+  assert.equal(requests.length, 0);
+  await input.fill("octocat");
+  await load.and(page.locator("button:not(:disabled)")).waitFor();
   await page.getByRole("button", { name: "Load Profile" }).click();
   await page.getByText("HTTP 200", { exact: true }).waitFor();
   assert.equal(requests.length, 1);
