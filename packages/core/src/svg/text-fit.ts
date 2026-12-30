@@ -39,6 +39,21 @@ export function fitText(
   return `${out}…`;
 }
 
+/** Largest size <= fontSize (down to minSize) at which text fits maxWidth. */
+export function fitFontSize(
+  text: string,
+  maxWidth: number,
+  fontSize: number,
+  minSize = 8,
+  fontWeight: string | number = 400,
+): number {
+  let size = fontSize;
+  while (size > minSize && estimateTextWidth(text, size, fontWeight) > maxWidth) {
+    size = Math.max(minSize, size - 0.5);
+  }
+  return size;
+}
+
 /** Word-wrap into at most maxLines lines that each fit maxWidth px. */
 export function wrapText(
   text: string,

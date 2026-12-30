@@ -3,7 +3,7 @@ import type { OverviewParams } from "../params.js";
 import { SvgBuilder } from "../svg/builder.js";
 import { measuredMetric, metricDisplay } from "../stats/metric-coverage.js";
 import { computeRank } from "../stats/rank.js";
-import { fitText } from "../svg/text-fit.js";
+import { fitFontSize, fitText } from "../svg/text-fit.js";
 
 export const renderOverview: CardRenderer<OverviewParams> = ({ snapshot, theme, params }) => {
   const rank = computeRank(snapshot);
@@ -64,11 +64,13 @@ export const renderOverview: CardRenderer<OverviewParams> = ({ snapshot, theme, 
       fontWeight: 600,
       fill: theme.colors.accent,
     });
+    // Shrink long scoped labels before truncating so the scope stays readable.
+    const labelSize = fitFontSize(label, colW - 8, 10);
     b.text({
       x,
       y: y + 16,
-      content: fitText(label, colW - 8, 10),
-      fontSize: 10,
+      content: fitText(label, colW - 8, labelSize),
+      fontSize: labelSize,
       fill: theme.colors.textMuted,
     });
   });
