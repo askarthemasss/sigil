@@ -113,6 +113,7 @@ try {
   const saved = () =>
     page.evaluate(() => JSON.parse(localStorage.getItem("sigil-studio-state")).state);
   await page.locator("#param-text").fill("123abc");
+  await page.locator("pre").filter({ hasText: "text=123abc" }).waitFor();
   assert.match(
     decodeURIComponent(await page.locator("sigil-preview img").first().getAttribute("src")),
     /#123abc/,
@@ -141,9 +142,25 @@ try {
   assert.equal((await saved()).cards[0].params.show_rank, "0");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator("#override-accent").fill("aabbcc");
-  for (const label of ["HTML", "URLs", "Markdown"]) {
+  // The signal changes during the click, before Angular paints the new snippet.
+  // Wait for both the active control and its output before sampling the expected bytes.
+  const formats = [
+    ["HTML", "html", /^<a href="https:\/\/github\.com\/missing"><img src="/, "html"],
+    ["URLs", "url", /^https?:\/\/[^\s]+\/c\/overview\/missing\?/, "txt"],
+    ["Markdown", "markdown", /^\[!\[missing's overview\]\(/, "md"],
+  ];
+  for (const [label, format, pattern, extension] of formats) {
     await button(label).click();
-    const code = await page.locator("pre").innerText();
+    await page.getByRole("button", { name: label, exact: true, pressed: true }).waitFor();
+    const snippet = page
+      .locator("pre")
+      .filter({ hasText: pattern })
+      .filter({ hasText: "accent=aabbcc" });
+    await snippet.waitFor();
+    const code = await snippet.innerText();
+    assert.equal((await saved()).exportFormat, format);
+    assert.match(code, pattern);
+    assert.match(code, /show_rank=0/);
     assert.match(code, /accent=aabbcc/);
     await button("Copy Embed snippet").click();
     await page.getByText("Copied", { exact: true }).waitFor();
@@ -151,6 +168,7 @@ try {
     const pending = page.waitForEvent("download");
     await button("Download snippet").click();
     const file = await pending;
+    assert.equal(file.suggestedFilename(), "sigil-missing." + extension);
     assert.equal(readFileSync(await file.path(), "utf8"), code);
   }
   await button("Move overview down").press("Enter");
@@ -165,6 +183,7 @@ try {
   assert.equal(await username.inputValue(), "missing");
   await button("Reset").click();
   await button("Reset pack").click();
+  await page.getByText("Sample data for @torvalds").waitFor();
   while (await page.locator(".pack-row").count())
     await page.locator(".pack-row button:last-child").first().click();
   await page.getByText("No cards in this pack").waitFor();
