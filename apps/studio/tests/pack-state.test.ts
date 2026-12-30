@@ -1,5 +1,9 @@
 import { expect, it } from "vitest";
-import { createPackState, mergePackState, type ExtendedStudioState } from "../src/store/pack-state.js";
+import {
+  createPackState,
+  mergePackState,
+  type ExtendedStudioState,
+} from "../src/store/pack-state.js";
 
 function fixture(saved?: unknown) {
   let state: ExtendedStudioState;

@@ -17,7 +17,7 @@ if (!sameCards(actionIds)) errors.push("Action README input list must contain ev
 if (!action.includes("uses: askarthemasss/sigil/packages/action@")) errors.push("Action README must use canonical repository path");
 
 const docs = ["README.md", "CONTRIBUTING.md", "packages/action/README.md", "apps/render/README.md"];
-const references = [...docs, ".github/ISSUE_TEMPLATE/config.yml", "apps/render/src/index.ts", "apps/studio/src/components/layout/AppShell.tsx", "apps/studio/src/components/layout/Header.tsx", "apps/studio/src/pages/docs.tsx", "apps/studio/src/pages/themes.tsx"];
+const references = [...docs, ".github/ISSUE_TEMPLATE/config.yml", "apps/render/src/index.ts", "apps/studio/src/app.ts", "apps/studio/src/pages/docs.ts", "apps/studio/src/pages/themes.ts"];
 for (const file of references) {
   // README documents this exact legacy Vercel hostname as a pending redirect.
   // Keep rejecting the old repository name and all other stale references.

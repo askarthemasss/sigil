@@ -1,5 +1,4 @@
-import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { signal } from "@angular/core";
 import {
   createPackState,
   mergePackState,
@@ -7,6 +6,24 @@ import {
   type ExtendedStudioState,
 } from "./pack-state.js";
 
-export const useStudioStore = create<ExtendedStudioState>()(
-  persist(createPackState, { name: PACK_STORAGE_KEY, merge: mergePackState }),
-);
+export function packStore() {
+  const initial = createPackState((change) => {
+    const previous = state();
+    const next = { ...previous, ...(typeof change === "function" ? change(previous) : change) };
+    state.set(next);
+    try {
+      localStorage.setItem(PACK_STORAGE_KEY, JSON.stringify({ state: next, version: 0 }));
+    } catch {
+      /* Storage is optional. */
+    }
+  });
+  const state = signal<ExtendedStudioState>(initial);
+  try {
+    const saved = JSON.parse(localStorage.getItem(PACK_STORAGE_KEY) ?? "null");
+    if (saved && !saved.version) state.set(mergePackState(saved.state, initial));
+  } catch {
+    /* A corrupt entry must not prevent startup. */
+  }
+  return state.asReadonly();
+}
+export const pack = packStore();

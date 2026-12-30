@@ -1,8 +1,6 @@
-import React from "react";
-import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import { resolveTheme, type GithubSnapshot } from "@sigil/core";
-import { CardPreview } from "../src/components/studio/CardPreview.js";
+import { renderPreview } from "../src/lib/preview.js";
 import type { PackCard } from "../src/types.js";
 
 const snapshot = {
@@ -24,7 +22,7 @@ const snapshot = {
 } as unknown as GithubSnapshot;
 const theme = resolveTheme("obsidian");
 function preview(card: PackCard) {
-  return renderToStaticMarkup(React.createElement(CardPreview, { card, snapshot, theme }));
+  return renderPreview({ card, snapshot, theme });
 }
 
 it("the Studio preview does not substitute explicit unavailable repository and year selections", () => {

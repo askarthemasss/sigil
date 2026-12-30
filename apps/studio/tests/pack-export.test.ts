@@ -23,7 +23,12 @@ it("keeps duplicate cards in order, encodes params and strips the override hash"
     urls.map((url) => "[![fixture's repo](" + url + ")](https://github.com/fixture)").join("\n\n"),
   );
   expect(exportPack({ ...input, exportFormat: "html" }, origin)).toBe(
-    urls.map((url) => `<a href="https://github.com/fixture"><img src="${url.replaceAll("&", "&amp;")}" alt="fixture's repo" /></a>`).join("\n"),
+    urls
+      .map(
+        (url) =>
+          `<a href="https://github.com/fixture"><img src="${url.replaceAll("&", "&amp;")}" alt="fixture's repo" /></a>`,
+      )
+      .join("\n"),
   );
 });
 

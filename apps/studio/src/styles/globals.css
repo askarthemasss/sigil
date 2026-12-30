@@ -845,3 +845,57 @@
     transform: none !important;
   }
 }
+
+@layer components {
+  .page {
+    @apply mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8;
+  }
+  .row {
+    @apply flex flex-wrap items-center justify-between gap-3;
+  }
+  main h1 {
+    @apply font-display text-4xl sm:text-5xl font-light my-3;
+  }
+  main h2 {
+    @apply font-display text-2xl font-normal;
+  }
+  .active-link {
+    color: var(--terracotta-ink);
+    box-shadow: inset 0 -2px var(--gold);
+  }
+  .pack-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(3, 44px);
+  }
+  .pack-row button {
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .pack-row button:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .pack-row button:hover:not(:disabled) {
+    background: var(--blush);
+  }
+  sigil-code,
+  sigil-root,
+  vq-select {
+    display: block;
+    min-width: 0;
+  }
+  vq-select {
+    --vq-surface: var(--card-bg);
+    --vq-border: var(--card-border-hover);
+    --vq-accent: var(--terracotta-ink);
+    --vq-accent-text: var(--terracotta-ink);
+    --vq-focus: var(--focus-ring);
+    --vq-radius: 8px;
+  }
+  main section[id] {
+    scroll-margin-top: 8rem;
+  }
+  dialog {
+    color: inherit;
+  }
+}

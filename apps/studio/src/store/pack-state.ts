@@ -83,7 +83,16 @@ export function createPackState(set: UpdatePack): ExtendedStudioState {
 
     updateParams: (uid, p) =>
       set((s) => ({
-        cards: s.cards.map((c) => (c.uid === uid ? { ...c, params: { ...c.params, ...p } } : c)),
+        cards: s.cards.map((c) =>
+          c.uid === uid
+            ? {
+                ...c,
+                params: Object.fromEntries(
+                  Object.entries({ ...c.params, ...p }).filter(([, value]) => value !== ""),
+                ),
+              }
+            : c,
+        ),
       })),
 
     setSelectedUid: (selectedUid) => set({ selectedUid }),
