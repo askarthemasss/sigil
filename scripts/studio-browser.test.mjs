@@ -171,10 +171,40 @@ try {
     assert.equal(file.suggestedFilename(), "sigil-missing." + extension);
     assert.equal(readFileSync(await file.path(), "utf8"), code);
   }
+  const cardOrder = async () => (await saved()).cards.map((card) => card.card);
+  const movedOrder = ["streak", "overview", "languages", "heatmap"];
+  const overviewBefore = (await saved()).cards[0];
   await button("Move overview down").press("Enter");
+  assert.deepEqual(await cardOrder(), movedOrder);
   await button("Remove overview").press("Enter");
+  assert.deepEqual(await cardOrder(), ["streak", "languages", "heatmap"]);
   await button("Undo").press("Enter");
-  assert.equal((await saved()).cards[1].card, "overview");
+  assert.deepEqual(await cardOrder(), movedOrder);
+  assert.deepEqual((await saved()).cards[1], overviewBefore);
+  assert.equal((await saved()).selectedUid, overviewBefore.uid);
+  await button("Remove overview").waitFor();
+  await button("Undo").waitFor({ state: "detached" });
+  // Deliver two actions within a single task, before Angular can repaint the
+  // keyed rows. Undo must restore the live position, not the stale template index.
+  await page.evaluate(() => {
+    document.querySelector('button[aria-label="Move overview up"]').click();
+    document.querySelector('button[aria-label="Remove overview"]').click();
+  });
+  assert.deepEqual(await cardOrder(), ["streak", "languages", "heatmap"]);
+  await button("Undo").press("Enter");
+  assert.deepEqual(await cardOrder(), ["overview", "streak", "languages", "heatmap"]);
+  assert.deepEqual((await saved()).cards[0], overviewBefore);
+  assert.equal((await saved()).selectedUid, overviewBefore.uid);
+  await button("Remove overview").waitFor();
+  await button("Undo").waitFor({ state: "detached" });
+  // Two rapid moves must also resolve the same card identity, not swap a
+  // different card using the original row index on the second action.
+  await page.evaluate(() => {
+    const move = document.querySelector('button[aria-label="Move overview down"]');
+    move.click();
+    move.click();
+  });
+  assert.deepEqual(await cardOrder(), ["streak", "languages", "overview", "heatmap"]);
   const before = await page.locator("html").getAttribute("data-theme");
   await page.locator(".theme-toggle").press("Enter");
   await page.reload();
