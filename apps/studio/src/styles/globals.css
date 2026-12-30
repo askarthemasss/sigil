@@ -880,15 +880,19 @@
   }
   sigil-code,
   sigil-root,
-  vq-select {
+  vq-select,
+  vq-input,
+  vq-number,
+  vq-search {
     display: block;
     min-width: 0;
   }
-  vq-select {
+  sigil-root {
     --vq-surface: var(--card-bg);
     --vq-border: var(--card-border-hover);
     --vq-accent: var(--terracotta-ink);
     --vq-accent-text: var(--terracotta-ink);
+    --vq-on-accent: light-dark(#fff, var(--cream));
     --vq-focus: var(--focus-ring);
     --vq-radius: 8px;
   }
@@ -916,4 +920,38 @@
       padding-inline: 0.55rem;
     }
   }
+}
+
+/* Align the action with the real input, not its help/error line. Labels and
+   helper messages can still wrap independently at smaller widths. */
+.sigil-form-row {
+  display: grid;
+  gap: 0.75rem;
+  align-items: start;
+}
+.sigil-form-row .form-action {
+  display: block;
+  min-width: 0;
+}
+.sigil-form-row .form-action button {
+  width: 100%;
+}
+@media (min-width: 640px) {
+  .sigil-form-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .sigil-form-row .form-action {
+    margin-top: 1.98rem;
+  }
+}
+vq-button .vq-button,
+vq-dialog button {
+  min-height: 44px;
+}
+.pack-row vq-button,
+.pack-row vq-button .vq-button {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  padding: 0;
 }

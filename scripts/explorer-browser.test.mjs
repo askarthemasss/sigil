@@ -63,7 +63,19 @@ try {
   await page.goto(base + "/explorer");
   await page.getByRole("heading", { name: "GitHub API Explorer" }).waitFor();
   assert.equal(requests.length, 0);
-  await page.getByLabel("GitHub username").fill("../bad");
+  const input = page.getByLabel("GitHub username");
+  const load = page.getByRole("button", { name: "Load Profile" });
+  for (const width of [768, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    const a = await input.boundingBox(),
+      b = await load.boundingBox();
+    assert.ok(
+      Math.abs(a.y + a.height / 2 - b.y - b.height / 2) <= 3,
+      "Load button should align with input at " + width + "px: " + JSON.stringify([a, b]),
+    );
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await input.fill("../bad");
   assert.equal(await page.getByRole("button", { name: "Load Profile" }).isDisabled(), true);
   await page.getByLabel("GitHub username").fill("octocat");
   await page.getByRole("button", { name: "Load Profile" }).click();
@@ -98,11 +110,14 @@ try {
   await page.getByLabel("GitHub username").fill("octocat");
   assert.equal(await page.getByRole("button", { name: "Load Profile" }).isDisabled(), true);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByLabel("Public endpoint", { exact: true }).waitFor({ state: "visible" });
-  assert.equal(
-    await page.getByLabel("Public endpoint", { exact: true }).locator("option").count(),
-    14,
-  );
+  const endpoint = page.locator("#endpoint-picker");
+  await endpoint.locator(".vq-trigger").click();
+  await endpoint.locator(".vq-option").nth(13).waitFor();
+  assert.equal(await endpoint.locator(".vq-option").count(), 14);
+  await endpoint.locator("input[type=search]").fill("Owned repositories");
+  await endpoint.locator(".vq-option").filter({ hasText: "Owned repositories" }).click();
+  assert.equal(requests.length, 5);
+  await endpoint.locator(".vq-panel").waitFor({ state: "hidden" });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await page.getByRole("button", { name: /toggle.*theme|switch.*theme/i }).click();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);

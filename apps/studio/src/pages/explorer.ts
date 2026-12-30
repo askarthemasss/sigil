@@ -23,9 +23,10 @@ const outcome: Record<ExplorerResponse["kind"], string> = {
 };
 
 import { Component, signal } from "@angular/core";
+import { VqInput, VqButton, VqSelect } from "velqora-ui";
 import { CodeBlock, download } from "../components/shared.js";
 @Component({
-  imports: [CodeBlock],
+  imports: [CodeBlock, VqInput, VqButton, VqSelect],
   template: ` <div class="page">
     <p class="notebook-kicker">Developer notebook</p>
     <h1>GitHub API Explorer</h1>
@@ -35,57 +36,49 @@ import { CodeBlock, download } from "../components/shared.js";
     </p>
     <div class="notebook-card my-6 p-5">
       <form
-        class="flex flex-col gap-3 sm:flex-row sm:items-end"
+        class="sigil-form-row"
+        autocapitalize="none"
+        spellcheck="false"
         (submit)="
           $event.preventDefault();
           request(error() || (result() && result()?.kind !== 'ok') ? page : 1)
         "
       >
-        <div class="flex-1">
-          <label for="github-login">GitHub username</label>
-          <input
-            #handle
-            id="github-login"
-            autocomplete="off"
-            autocapitalize="none"
-            spellcheck="false"
-            class="notebook-field w-full"
-            placeholder="octocat"
-            (input)="clear(); username = handle.value"
-            [attr.aria-invalid]="!!username && !login"
-            aria-describedby="login-hint"
-          />
-          <p id="login-hint" class="text-xs mt-2">
-            {{
-              username && !login
-                ? "Use a valid GitHub username (letters, digits, single hyphens, up to 39 characters)."
-                : "Only public information returned by GitHub is shown."
-            }}
-          </p>
-        </div>
-        <button
-          class="notebook-btn notebook-btn--primary"
-          [disabled]="!login || loading() || blocked()"
+        <vq-input
+          id="github-login"
+          label="GitHub username"
+          autocomplete="off"
+          placeholder="octocat"
+          [limit]="39"
+          [value]="username"
+          (valueChange)="clear(); username = $event"
+          [invalid]="!!username && !login"
+          errorText="Use a valid GitHub username (letters, digits, single hyphens, up to 39 characters)."
+          hint="Only public information returned by GitHub is shown."
+        />
+        <vq-button
+          class="form-action"
+          type="submit"
+          shape="pill"
+          [block]="true"
+          [busy]="loading()"
+          busyText="Loading…"
+          [disabled]="!login || blocked() !== null"
         >
-          {{ loading() ? "Loading…" : "Load " + endpoint.label }}
-        </button>
+          Load {{ endpoint.label }}
+        </vq-button>
       </form>
       <div class="mt-4 lg:hidden">
-        <label for="endpoint-picker">Public endpoint</label>
-        <select
-          #picker
+        <vq-select
           id="endpoint-picker"
-          class="notebook-field w-full"
-          (change)="select(picker.value)"
-        >
-          @for (group of groups; track group.name) {
-            <optgroup [label]="group.name">
-              @for (e of group.items; track e.id) {
-                <option [selected]="selected === e.id" [value]="e.id">{{ e.label }}</option>
-              }
-            </optgroup>
-          }
-        </select>
+          label="Public endpoint"
+          [options]="endpointOptions"
+          [value]="selected"
+          [required]="true"
+          [searchable]="true"
+          searchPlaceholder="Search public endpoints"
+          (valueChange)="select($event)"
+        />
       </div>
     </div>
     <div class="grid gap-5 lg:grid-cols-[18rem_minmax(0,1fr)]">
@@ -154,25 +147,26 @@ import { CodeBlock, download } from "../components/shared.js";
           }
           <sigil-code [code]="r.body" [label]="r.isJson ? 'Raw JSON response' : 'Raw response'" />
           <div class="row">
-            <button class="notebook-btn notebook-btn--secondary" (click)="save(r)">
+            <vq-button shape="pill" variant="outline" (pressed)="save(r)">
               Download {{ r.isJson ? "JSON" : "text" }}
-            </button>
+            </vq-button>
             @if (endpoint.paginated && r.kind === "ok") {
               <div class="row">
-                <button
-                  class="notebook-btn"
+                <vq-button
+                  shape="pill"
+                  variant="outline"
                   [disabled]="!!blocked() || r.page <= 1"
-                  (click)="request(r.page - 1)"
+                  (pressed)="request(r.page - 1)"
+                  >Previous</vq-button
                 >
-                  Previous</button
-                >Page {{ r.page
-                }}<button
-                  class="notebook-btn"
+                Page {{ r.page }}
+                <vq-button
+                  shape="pill"
+                  variant="outline"
                   [disabled]="!!blocked() || !r.hasNext"
-                  (click)="request(r.page + 1)"
+                  (pressed)="request(r.page + 1)"
+                  >Next</vq-button
                 >
-                  Next
-                </button>
               </div>
             }
           </div>
@@ -186,6 +180,9 @@ export class ExplorerPage {
     name,
     items: PUBLIC_ENDPOINTS.filter((e) => e.group === name),
   }));
+  endpointOptions = this.groups.flatMap((group) =>
+    group.items.map((e) => ({ id: e.id, label: group.name + " — " + e.label })),
+  );
   example = "/users/{username}";
   username = "";
   selected: EndpointId = "profile";
@@ -240,8 +237,10 @@ export class ExplorerPage {
     this.page = 1;
   }
   select(value: string) {
+    const endpoint = PUBLIC_ENDPOINTS.find((e) => e.id === value);
+    if (!endpoint) return;
     this.clear();
-    this.selected = PUBLIC_ENDPOINTS.find((e) => e.id === value)!.id;
+    this.selected = endpoint.id;
   }
   async request(page: number) {
     const login = this.login;

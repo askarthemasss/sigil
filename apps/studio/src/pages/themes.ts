@@ -1,8 +1,10 @@
 import { Component, inject } from "@angular/core";
+import { VqSearch, VqButton } from "velqora-ui";
 import { ActivatedRoute, Router } from "@angular/router";
 import { BUILTIN_THEMES, contrastRatio } from "@sigil/core";
 import { pack } from "../store/studio-store.js";
 @Component({
+  imports: [VqSearch, VqButton],
   template: ` <div class="page">
     <div class="row border-b border-line pb-6">
       <div>
@@ -21,14 +23,12 @@ import { pack } from "../store/studio-store.js";
       >
     </div>
     <div class="row my-6">
-      <input
-        #search
-        class="notebook-field w-full max-w-sm"
-        aria-label="Search themes"
+      <vq-search
+        class="w-full max-w-sm"
+        label="Search themes"
         placeholder="Search by theme or author…"
-        type="search"
         [value]="query"
-        (input)="update(search.value, mode)"
+        (valueChange)="update($event, mode)"
       />
       <div class="segmented">
         @for (m of modes; track m) {
@@ -80,19 +80,23 @@ import { pack } from "../store/studio-store.js";
               <dd>{{ ratio(t.colors.accent, t.colors.bg).toFixed(1) }}:1</dd>
             </div>
           </dl>
-          <button
-            class="notebook-btn notebook-btn--secondary w-full"
-            (click)="apply(t.id)"
-            [attr.aria-label]="'Use the ' + t.name + ' theme'"
+          <vq-button
+            shape="pill"
+            variant="outline"
+            [block]="true"
+            (pressed)="apply(t.id)"
+            [ariaLabel]="'Use the ' + t.name + ' theme'"
           >
             Use in Studio
-          </button>
+          </vq-button>
         </article>
       } @empty {
         <div>
           <h2>No themes match</h2>
           <p>Try another search, or clear the mode filter.</p>
-          <button class="notebook-btn" (click)="update('', 'all')">Clear filters</button>
+          <vq-button shape="pill" variant="outline" (pressed)="update('', 'all')"
+            >Clear filters</vq-button
+          >
         </div>
       }
     </div>
