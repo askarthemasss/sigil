@@ -3,6 +3,7 @@ import type { LanguagesParams } from "../params.js";
 import { SvgBuilder } from "../svg/builder.js";
 import { computeLanguageMix } from "../stats/languages.js";
 import { escapeXml } from "../svg/escape.js";
+import { fitText } from "../svg/text-fit.js";
 
 export const renderLanguages: CardRenderer<LanguagesParams> = ({ snapshot, theme, params }) => {
   const { shares, notice } = computeLanguageMix(
@@ -23,7 +24,7 @@ export const renderLanguages: CardRenderer<LanguagesParams> = ({ snapshot, theme
     x: 24, y: 30, content: "Top Languages",
     fontSize: 13, fontWeight: 600, fill: theme.colors.text,
   });
-  if (notice) b.text({ x: 24, y: 46, content: notice, fontSize: 10, fill: theme.colors.textMuted });
+  if (notice) b.text({ x: 24, y: 46, content: fitText(notice, width - 48, 10), fontSize: 10, fill: theme.colors.textMuted });
   if (shares.length === 0) return b.build();
 
   if (params.layout === "bar") {
@@ -50,7 +51,7 @@ export const renderLanguages: CardRenderer<LanguagesParams> = ({ snapshot, theme
   shares.forEach((lang, i) => {
     const y = rowsY + i * rowH;
     b.raw(`<circle cx="30" cy="${y - 4}" r="${params.layout === "compact" ? 3 : 5}" fill="${escapeXml(lang.color ?? theme.colors.accent)}"/>`);
-    b.text({ x: 42, y, content: lang.name, fontSize: 11, fill: theme.colors.text });
+    b.text({ x: 42, y, content: fitText(lang.name, 205, 11), fontSize: 11, fill: theme.colors.text });
     b.text({ x: 276, y, content: `${lang.pct}%`, fontSize: 10, fill: theme.colors.textMuted, anchor: "end" });
   });
   return b.build();

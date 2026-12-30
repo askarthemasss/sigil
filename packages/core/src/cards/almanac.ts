@@ -2,6 +2,7 @@ import type { CardRenderer } from "../types.js";
 import type { AlmanacParams } from "../params.js";
 import { SvgBuilder } from "../svg/builder.js";
 import { escapeXml } from "../svg/escape.js";
+import { fitText } from "../svg/text-fit.js";
 import { yearCoverage, periodCoverage, periodLabel } from "../stats/year-coverage.js";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -137,8 +138,8 @@ export const renderAlmanac: CardRenderer<AlmanacParams> = ({ snapshot, theme, pa
   metrics.forEach(([label, value], i) => {
     const x = 24 + (i % 4) * colW;
     const y = i < 4 ? 182 : 218;
-    b.text({ x, y, content: value, fontSize: 13, fontWeight: 600, fill: theme.colors.text });
-    b.text({ x, y: y + 14, content: label, fontSize: 9, fill: theme.colors.textMuted });
+    b.text({ x, y, content: fitText(value, colW - 6, 13, 600), fontSize: 13, fontWeight: 600, fill: theme.colors.text });
+    b.text({ x, y: y + 14, content: fitText(label, colW - 6, 9), fontSize: 9, fill: theme.colors.textMuted });
   });
 
   return b.build();
