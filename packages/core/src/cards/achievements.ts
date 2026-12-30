@@ -2,6 +2,7 @@ import type { CardRenderer } from "../types.js";
 import type { AchievementsParams } from "../params.js";
 import { SvgBuilder } from "../svg/builder.js";
 import { escapeXml } from "../svg/escape.js";
+import { fitText } from "../svg/text-fit.js";
 import { ACHIEVEMENT_DEFS, computeAchievements } from "../stats/achievements-defs.js";
 import { metricScopeLabel } from "../stats/metric-coverage.js";
 
@@ -114,37 +115,56 @@ export const renderAchievements: CardRenderer<AchievementsParams> = ({
     b.text({
       x: labelX,
       y: y + 14,
-      content: item.def.name,
+      content: fitText(item.def.name, 118, 11, 600),
       fontSize: 11,
       fontWeight: 600,
       fill: isUnlocked ? theme.colors.text : theme.colors.textMuted,
     });
 
-    const sub = item.state.value === null
-      ? "Unavailable"
-      : isUnlocked
-        ? `${tier!.toUpperCase()} · ${item.state.value.toLocaleString()}`
-        : `Locked (${item.state.value}/${item.def.thresholds[0]})`;
+    const sub =
+      item.state.value === null
+        ? "Unavailable"
+        : isUnlocked
+          ? `${tier!.toUpperCase()} · ${item.state.value.toLocaleString()}`
+          : `Locked (${item.state.value}/${item.def.thresholds[0]})`;
     b.text({
       x: labelX,
       y: y + 27,
-      content: sub,
+      content: fitText(sub, 118, 9),
       fontSize: 9,
       fill: isUnlocked ? badgeColor : theme.colors.textMuted,
     });
   });
 
   b.text({
-    x: 24, y: 164,
-    content: `Commits: ${metricScopeLabel(snapshot, "commits")} · Reviews: ${metricScopeLabel(snapshot, "reviews")}`,
-    fontSize: 9, fill: theme.colors.textMuted,
+    x: 24,
+    y: 164,
+    content: fitText(
+      `Commits: ${metricScopeLabel(snapshot, "commits")} · Reviews: ${metricScopeLabel(snapshot, "reviews")}`,
+      447,
+      9,
+    ),
+    fontSize: 9,
+    fill: theme.colors.textMuted,
   });
-  b.text({ x: 24, y: 190, content: `PRs: ${metricScopeLabel(snapshot, "prsOpened")}`, fontSize: 9, fill: theme.colors.textMuted });
+  b.text({
+    x: 24,
+    y: 190,
+    content: fitText(`PRs: ${metricScopeLabel(snapshot, "prsOpened")}`, 447, 9),
+    fontSize: 9,
+    fill: theme.colors.textMuted,
+  });
   if (unavailable.length > 0) {
     b.text({
-      x: 24, y: 178,
-      content: `Unavailable: ${unavailable.map((state) => defMap.get(state.id)?.name ?? state.id).join(", ")}`,
-      fontSize: 9, fill: theme.colors.textMuted,
+      x: 24,
+      y: 178,
+      content: fitText(
+        `Unavailable: ${unavailable.map((state) => defMap.get(state.id)?.name ?? state.id).join(", ")}`,
+        447,
+        9,
+      ),
+      fontSize: 9,
+      fill: theme.colors.textMuted,
     });
   }
   return b.build();
