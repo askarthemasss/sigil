@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { CARD_RENDERERS, CARD_PARAM_SCHEMAS, resolveTheme, type CardId, type GithubSnapshot } from "../index.js";
+import {
+  CARD_RENDERERS,
+  CARD_PARAM_SCHEMAS,
+  resolveTheme,
+  type CardId,
+  type GithubSnapshot,
+} from "../index.js";
 import { estimateTextWidth, fitText, wrapText } from "../svg/text-fit.js";
 
 const longRepo = {
@@ -26,13 +32,27 @@ const snapshot = {
   gists: 0,
   organizations: 0,
   totals: {
-    commits: 12345, prsOpened: 1234, prsMerged: 1234, reviews: 1234, issues: 1234,
-    ownedRepos: 123, contributedTo: 45, discussionAnswers: 0, starsEarned: 12345,
-    forksEarned: 6789, restrictedContributions: 0,
+    commits: 12345,
+    prsOpened: 1234,
+    prsMerged: 1234,
+    reviews: 1234,
+    issues: 1234,
+    ownedRepos: 123,
+    contributedTo: 45,
+    discussionAnswers: 0,
+    starsEarned: 12345,
+    forksEarned: 6789,
+    restrictedContributions: 0,
   },
   streak: {
-    current: 123, currentStart: null, longest: 456, longestStart: null,
-    longestEnd: null, totalContributions: 12345, activeDays: 1234, busiestDay: null,
+    current: 123,
+    currentStart: null,
+    longest: 456,
+    longestStart: null,
+    longestEnd: null,
+    totalContributions: 12345,
+    activeDays: 1234,
+    busiestDay: null,
   },
   years: [
     { year: 2025, total: 1234, days: Array.from({ length: 365 }, (_, i) => i % 7) },
@@ -72,13 +92,23 @@ function assertTextInsideViewBox(svg: string) {
 
 describe("card layout with long text and large numbers", () => {
   it("fitText and wrapText respect pixel budgets", () => {
-    expect(estimateTextWidth(fitText("Issues (public total)", 108, 10), 10)).toBeLessThanOrEqual(108);
+    expect(estimateTextWidth(fitText("Issues (public total)", 108, 10), 10)).toBeLessThanOrEqual(
+      108,
+    );
     for (const line of wrapText(snapshot.bio!, 447, 12, 2)) {
       expect(estimateTextWidth(line, 12)).toBeLessThanOrEqual(447);
     }
   });
 
-  const ids: CardId[] = ["overview", "banner", "repo", "languages", "constellation", "achievements", "almanac"];
+  const ids: CardId[] = [
+    "overview",
+    "banner",
+    "repo",
+    "languages",
+    "constellation",
+    "achievements",
+    "almanac",
+  ];
   for (const id of ids) {
     it(`${id} keeps text inside its viewBox`, () => {
       const svg = CARD_RENDERERS[id]({

@@ -6,7 +6,11 @@
  * width (wide glyphs cost more) so fitted text stays inside its reserved
  * box across sans/mono/serif stacks and at README scale-downs.
  */
-export function estimateTextWidth(text: string, fontSize: number, fontWeight: string | number = 400): number {
+export function estimateTextWidth(
+  text: string,
+  fontSize: number,
+  fontWeight: string | number = 400,
+): number {
   let units = 0;
   for (const ch of text) {
     if (ch === " " || ch === "·" || ch === "|" || ch === "…") units += 0.34;

@@ -38,9 +38,21 @@ export const renderRepo: CardRenderer<RepoParams> = ({ snapshot, theme, params }
     b.text({ x: 24, y: 38, content: "Repository unavailable", fontSize: 14, fontWeight: 600 });
     if (params.repo) {
       b.text({ x: 24, y: 64, content: fitText(params.repo, width - 48, 11), fontSize: 11 });
-      b.text({ x: 24, y: 88, content: "Not in the cached top 30 owned repositories.", fontSize: 11, fill: theme.colors.textMuted });
+      b.text({
+        x: 24,
+        y: 88,
+        content: "Not in the cached top 30 owned repositories.",
+        fontSize: 11,
+        fill: theme.colors.textMuted,
+      });
     } else {
-      b.text({ x: 24, y: 64, content: "No repositories available in this snapshot.", fontSize: 11, fill: theme.colors.textMuted });
+      b.text({
+        x: 24,
+        y: 64,
+        content: "No repositories available in this snapshot.",
+        fontSize: 11,
+        fill: theme.colors.textMuted,
+      });
     }
     return b.build();
   }

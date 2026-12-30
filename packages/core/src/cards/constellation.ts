@@ -61,7 +61,10 @@ export const renderConstellation: CardRenderer<ConstellationParams> = ({
     b.text({
       x: width / 2,
       y: height / 2,
-      content: snapshot.topReposAvailable === true && snapshot.totals.ownedRepos === 0 ? "No public repositories yet" : "Repository data unavailable",
+      content:
+        snapshot.topReposAvailable === true && snapshot.totals.ownedRepos === 0
+          ? "No public repositories yet"
+          : "Repository data unavailable",
       fontSize: 12,
       fill: theme.colors.textMuted,
       anchor: "middle",

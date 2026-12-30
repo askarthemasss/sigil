@@ -87,7 +87,11 @@ export const renderOverview: CardRenderer<OverviewParams> = ({ snapshot, theme, 
     b.text({
       x: 424,
       y: 120,
-      content: (["commits", "prsOpened", "reviews", "issues"] as const).some((key) => measuredMetric(snapshot, key) === null) ? "partial rank" : "rank",
+      content: (["commits", "prsOpened", "reviews", "issues"] as const).some(
+        (key) => measuredMetric(snapshot, key) === null,
+      )
+        ? "partial rank"
+        : "rank",
       fontSize: 9,
       fill: theme.colors.textMuted,
       anchor: "middle",
