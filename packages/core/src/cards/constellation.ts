@@ -2,6 +2,7 @@ import type { CardRenderer } from "../types.js";
 import type { ConstellationParams } from "../params.js";
 import { SvgBuilder } from "../svg/builder.js";
 import { escapeXml } from "../svg/escape.js";
+import { fitText, estimateTextWidth } from "../svg/text-fit.js";
 
 /** Deterministic 0..1 hash so star placement is stable per repo name. */
 function hash01(input: string): number {
@@ -60,7 +61,10 @@ export const renderConstellation: CardRenderer<ConstellationParams> = ({
     b.text({
       x: width / 2,
       y: height / 2,
-      content: snapshot.topReposAvailable === true && snapshot.totals.ownedRepos === 0 ? "No public repositories yet" : "Repository data unavailable",
+      content:
+        snapshot.topReposAvailable === true && snapshot.totals.ownedRepos === 0
+          ? "No public repositories yet"
+          : "Repository data unavailable",
       fontSize: 12,
       fill: theme.colors.textMuted,
       anchor: "middle",
@@ -99,9 +103,10 @@ export const renderConstellation: CardRenderer<ConstellationParams> = ({
     );
     if (params.show_labels === "1") {
       const label = repoLabel(p.repo.nameWithOwner);
-      const clipped = label.length > 18 ? `${label.slice(0, 17)}…` : label;
+      const clipped = fitText(label, 120, 10);
+      const half = estimateTextWidth(clipped, 10) / 2;
       b.text({
-        x: Math.min(Math.max(p.x, 44), width - 44),
+        x: Math.min(Math.max(p.x, half + 6), width - half - 6),
         y: Math.min(p.y + p.radius + 13, height - 28),
         content: clipped,
         fontSize: 10,

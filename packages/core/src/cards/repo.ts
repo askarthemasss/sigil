@@ -2,6 +2,7 @@ import type { CardRenderer, RepoStat } from "../types.js";
 import type { RepoParams } from "../params.js";
 import { SvgBuilder } from "../svg/builder.js";
 import { escapeXml } from "../svg/escape.js";
+import { fitText, wrapText } from "../svg/text-fit.js";
 
 export const renderRepo: CardRenderer<RepoParams> = ({ snapshot, theme, params }) => {
   const animate = params.animate === "1";
@@ -36,10 +37,22 @@ export const renderRepo: CardRenderer<RepoParams> = ({ snapshot, theme, params }
   if (!targetRepo) {
     b.text({ x: 24, y: 38, content: "Repository unavailable", fontSize: 14, fontWeight: 600 });
     if (params.repo) {
-      b.text({ x: 24, y: 64, content: params.repo.slice(0, 42), fontSize: 11 });
-      b.text({ x: 24, y: 88, content: "Not in the cached top 30 owned repositories.", fontSize: 11, fill: theme.colors.textMuted });
+      b.text({ x: 24, y: 64, content: fitText(params.repo, width - 48, 11), fontSize: 11 });
+      b.text({
+        x: 24,
+        y: 88,
+        content: "Not in the cached top 30 owned repositories.",
+        fontSize: 11,
+        fill: theme.colors.textMuted,
+      });
     } else {
-      b.text({ x: 24, y: 64, content: "No repositories available in this snapshot.", fontSize: 11, fill: theme.colors.textMuted });
+      b.text({
+        x: 24,
+        y: 64,
+        content: "No repositories available in this snapshot.",
+        fontSize: 11,
+        fill: theme.colors.textMuted,
+      });
     }
     return b.build();
   }
@@ -56,7 +69,7 @@ export const renderRepo: CardRenderer<RepoParams> = ({ snapshot, theme, params }
   b.text({
     x: 48,
     y: 38,
-    content: repo.nameWithOwner,
+    content: fitText(repo.nameWithOwner, width - 48 - (repo.isArchived ? 84 : 24), 14, 600),
     fontSize: 14,
     fontWeight: 600,
     fill: theme.colors.accent,
@@ -80,14 +93,8 @@ export const renderRepo: CardRenderer<RepoParams> = ({ snapshot, theme, params }
 
   // Description
   if (showDesc && repo.description) {
-    const truncated =
-      repo.description.length > 80 ? `${repo.description.slice(0, 77)}...` : repo.description;
-    b.text({
-      x: 24,
-      y: 72,
-      content: truncated,
-      fontSize: 11,
-      fill: theme.colors.textMuted,
+    wrapText(repo.description, width - 48, 11, 3).forEach((line, i) => {
+      b.text({ x: 24, y: 68 + i * 15, content: line, fontSize: 11, fill: theme.colors.textMuted });
     });
   }
 
@@ -103,11 +110,11 @@ export const renderRepo: CardRenderer<RepoParams> = ({ snapshot, theme, params }
       b.text({
         x: currX + 16,
         y: footerY,
-        content: repo.language.name,
+        content: fitText(repo.language.name, 130, 11),
         fontSize: 11,
         fill: theme.colors.text,
       });
-      currX += repo.language.name.length * 7 + 36;
+      currX += Math.min(130, repo.language.name.length * 7) + 36;
     }
 
     // Stars

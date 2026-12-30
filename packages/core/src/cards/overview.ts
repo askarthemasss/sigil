@@ -3,6 +3,7 @@ import type { OverviewParams } from "../params.js";
 import { SvgBuilder } from "../svg/builder.js";
 import { measuredMetric, metricDisplay } from "../stats/metric-coverage.js";
 import { computeRank } from "../stats/rank.js";
+import { fitFontSize, fitText } from "../svg/text-fit.js";
 
 export const renderOverview: CardRenderer<OverviewParams> = ({ snapshot, theme, params }) => {
   const rank = computeRank(snapshot);
@@ -22,7 +23,7 @@ export const renderOverview: CardRenderer<OverviewParams> = ({ snapshot, theme, 
   b.text({
     x: 24,
     y: 38,
-    content: snapshot.name ?? snapshot.login,
+    content: fitText(snapshot.name ?? snapshot.login, 447, 16, 600),
     fontSize: 16,
     fontWeight: 600,
     fill: theme.colors.text,
@@ -30,7 +31,7 @@ export const renderOverview: CardRenderer<OverviewParams> = ({ snapshot, theme, 
   b.text({
     x: 24,
     y: 56,
-    content: `@${snapshot.login}`,
+    content: fitText(`@${snapshot.login}`, 447, 11),
     fontSize: 11,
     fill: theme.colors.textMuted,
   });
@@ -45,7 +46,11 @@ export const renderOverview: CardRenderer<OverviewParams> = ({ snapshot, theme, 
     ["Repos", snapshot.totals.ownedRepos.toString()],
   ];
 
-  const colW = 155;
+  // Reserve a right-hand column for the rank badge so long scoped labels
+  // ("Issues (public total)") can never run underneath it.
+  const showRank = params.show_rank === "1";
+  const gridRight = showRank ? 372 : 471;
+  const colW = (gridRight - 24) / 3;
   stats.forEach(([label, value], i) => {
     const col = i % 3;
     const row = Math.floor(i / 3);
@@ -54,29 +59,41 @@ export const renderOverview: CardRenderer<OverviewParams> = ({ snapshot, theme, 
     b.text({
       x,
       y,
-      content: String(value),
+      content: fitText(String(value), colW - 8, 18, 600),
       fontSize: 18,
       fontWeight: 600,
       fill: theme.colors.accent,
     });
-    b.text({ x, y: y + 16, content: label, fontSize: 10, fill: theme.colors.textMuted });
+    // Shrink long scoped labels before truncating so the scope stays readable.
+    const labelSize = fitFontSize(label, colW - 8, 10);
+    b.text({
+      x,
+      y: y + 16,
+      content: fitText(label, colW - 8, labelSize),
+      fontSize: labelSize,
+      fill: theme.colors.textMuted,
+    });
   });
 
   // Rank badge (right side)
-  if (params.show_rank === "1") {
+  if (showRank) {
     b.text({
-      x: 455,
+      x: 424,
       y: 108,
-      content: rank.tier.toUpperCase(),
+      content: fitText(rank.tier.toUpperCase(), 92, 11, 700),
       fontSize: 11,
       fontWeight: 700,
       fill: theme.colors.accent2,
       anchor: "middle",
     });
     b.text({
-      x: 455,
+      x: 424,
       y: 120,
-      content: (["commits", "prsOpened", "reviews", "issues"] as const).some((key) => measuredMetric(snapshot, key) === null) ? "partial rank" : "rank",
+      content: (["commits", "prsOpened", "reviews", "issues"] as const).some(
+        (key) => measuredMetric(snapshot, key) === null,
+      )
+        ? "partial rank"
+        : "rank",
       fontSize: 9,
       fill: theme.colors.textMuted,
       anchor: "middle",
