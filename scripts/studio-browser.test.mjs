@@ -184,10 +184,24 @@ try {
   await button("Reset").click();
   await button("Reset pack").click();
   await page.getByText("Sample data for @torvalds").waitFor();
-  while (await page.locator(".pack-row").count())
-    await page.locator(".pack-row button:last-child").first().click();
+  // An immediate count can still include the row that Angular is removing.
+  const defaults = ["overview", "streak", "languages", "heatmap"];
+  assert.deepEqual(
+    (await saved()).cards.map((card) => card.card),
+    defaults,
+  );
+  for (const id of defaults) {
+    const remove = button("Remove " + id);
+    await remove.click();
+    await remove.waitFor({ state: "detached" });
+  }
+  assert.equal(await page.locator(".pack-row").count(), 0);
+  assert.deepEqual((await saved()).cards, []);
   await page.getByText("No cards in this pack").waitFor();
-  for (const id of ids) await add.selectOption(id);
+  for (const id of ids) {
+    await add.selectOption(id);
+    await button("Remove " + id).waitFor();
+  }
   assert.deepEqual(
     (await saved()).cards.map((c) => c.card),
     ids,
@@ -200,7 +214,7 @@ try {
   await go("/themes");
   await page.getByLabel("Search themes").fill("paper");
   await page.waitForURL("**/themes?q=paper");
-  await page.locator("article button").first().click();
+  await button("Use the Paper theme").click();
   await page.waitForURL("**/studio");
   assert.equal((await saved()).theme, "paper");
   assert.deepEqual(errors, []);
