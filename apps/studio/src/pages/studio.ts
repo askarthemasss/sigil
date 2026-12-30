@@ -1,5 +1,5 @@
 import { Component, computed, signal } from "@angular/core";
-import { VqSelect } from "velqora-ui";
+import { VqSelect, VqInput, VqNumber, VqButton, VqDialog } from "velqora-ui";
 import {
   BUILTIN_THEMES,
   CARD_IDS,
@@ -54,12 +54,13 @@ export function fieldsFor(card: CardId) {
         options,
         fallback: String(value ?? ""),
         numeric: typeof value === "number" || ["radius", "year"].includes(key),
+        arbitraryFraction: ["size_weight", "count_weight", "utc_offset"].includes(key),
       };
     });
 }
 
 @Component({
-  imports: [VqSelect, Preview, CodeBlock],
+  imports: [VqSelect, VqInput, VqNumber, VqButton, VqDialog, Preview, CodeBlock],
   template: ` @let s = state();
     <div class="page">
       <div class="row border-b border-line pb-6 mb-6">
@@ -89,65 +90,136 @@ export function fieldsFor(card: CardId) {
       }
       <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         <div class="notebook-card divide-y divide-line min-w-0 lg:col-span-4">
+          <section class="p-4 space-y-3" aria-label="Pack cards">
+            <div class="row">
+              <h2>Pack cards</h2>
+              <span class="notebook-chip">{{ s.cards.length }} cards</span>
+            </div>
+            <div class="rounded-lg border border-line-strong bg-parchment p-3 space-y-3">
+              <vq-select
+                id="add-card"
+                label="Choose a card"
+                placeholder="Choose from 31 cards…"
+                [options]="cardOptions"
+                [searchable]="true"
+                [required]="true"
+                searchPlaceholder="Search cards"
+                [value]="candidateCard()"
+                (valueChange)="candidateCard.set($event)"
+              />
+              <vq-button
+                shape="pill"
+                [block]="true"
+                [disabled]="!candidateCard()"
+                (pressed)="addCard(candidateCard())"
+                >Add card to pack</vq-button
+              >
+            </div>
+            <p class="text-sm text-warm-grey">Select a card below to edit its options.</p>
+            @for (c of s.cards; track c.uid) {
+              <div
+                class="pack-row rounded-lg border border-line"
+                [class.bg-blush]="s.selectedUid === c.uid"
+              >
+                <button
+                  class="min-w-0 break-words text-left px-2 text-sm"
+                  [attr.aria-pressed]="s.selectedUid === c.uid"
+                  [attr.aria-label]="'Edit ' + c.card + ' card'"
+                  (click)="s.setSelectedUid(c.uid)"
+                >
+                  <span class="block">{{ cardLabel(c.card) }}</span>
+                  @if (s.selectedUid === c.uid) {
+                    <span aria-hidden="true" class="block text-xs text-terracotta-ink"
+                      >Editing</span
+                    >
+                  }
+                </button>
+                <vq-button
+                  variant="quiet"
+                  shape="square"
+                  [block]="true"
+                  [iconOnly]="true"
+                  icon="↑"
+                  [ariaLabel]="'Move ' + c.card + ' up'"
+                  [disabled]="$first"
+                  (pressed)="move(c.uid, -1)"
+                />
+                <vq-button
+                  variant="quiet"
+                  shape="square"
+                  [block]="true"
+                  [iconOnly]="true"
+                  icon="↓"
+                  [ariaLabel]="'Move ' + c.card + ' down'"
+                  [disabled]="$last"
+                  (pressed)="move(c.uid, 1)"
+                />
+                <vq-button
+                  variant="quiet"
+                  shape="square"
+                  [block]="true"
+                  [iconOnly]="true"
+                  icon="×"
+                  [ariaLabel]="'Remove ' + c.card"
+                  (pressed)="remove(c.uid)"
+                />
+              </div>
+            } @empty {
+              <p>Add a card to start your pack.</p>
+            }
+            @if (removed; as item) {
+              <div role="status" class="row">
+                {{ item.card.card }} removed
+                <vq-button
+                  shape="pill"
+                  variant="outline"
+                  (pressed)="s.restoreCard(item.card, item.index); removed = null"
+                >
+                  Undo
+                </vq-button>
+              </div>
+            }
+          </section>
           <section class="space-y-4 p-4">
             <div class="row">
               <h2>Pack settings</h2>
-              <button
-                #reset
-                class="notebook-btn notebook-btn--secondary"
-                (click)="dialog.showModal()"
+              <vq-dialog
+                trigger="Reset"
+                title="Reset the pack to defaults?"
+                closeLabel="Cancel"
+                confirmLabel="Reset pack"
+                [showClose]="false"
+                (confirmed)="restoreDefaults()"
               >
-                Reset
-              </button>
+                This clears your cards, theme, and color overrides.
+              </vq-dialog>
             </div>
-            <dialog
-              #dialog
-              aria-labelledby="reset-heading"
-              class="notebook-card m-auto p-6 max-w-[90vw] backdrop:bg-black/40"
+            <form
+              class="sigil-form-row"
+              autocapitalize="none"
+              spellcheck="false"
+              (submit)="$event.preventDefault(); load()"
             >
-              <h2 id="reset-heading">Reset the pack to defaults?</h2>
-              <p class="my-4">This clears your cards, theme, and color overrides.</p>
-              <div class="row">
-                <button class="notebook-btn" (click)="dialog.close()">Cancel</button
-                ><button
-                  class="notebook-btn notebook-btn--danger"
-                  (click)="restoreDefaults(); dialog.close()"
-                >
-                  Reset pack
-                </button>
-              </div>
-            </dialog>
-            <form (submit)="$event.preventDefault(); load()">
-              <label for="github-username" class="notebook-label">GitHub username</label>
-              <div class="flex gap-2">
-                <input
-                  #user
-                  id="github-username"
-                  class="notebook-field min-w-0 flex-1"
-                  [value]="draft"
-                  (input)="draft = user.value"
-                  autocomplete="off"
-                  autocapitalize="none"
-                  spellcheck="false"
-                  maxlength="39"
-                  [attr.aria-invalid]="!!draft.trim() && !valid"
-                  aria-describedby="handle-hint"
-                />
-                <button
-                  class="notebook-btn notebook-btn--primary"
-                  [disabled]="!valid"
-                  [attr.aria-busy]="loading()"
-                >
-                  Load
-                </button>
-              </div>
-              <p id="handle-hint" class="text-xs mt-2">
-                {{
-                  draft.trim() && !valid
-                    ? "Enter a valid GitHub username (letters, numbers, single hyphens)."
-                    : "Press Load to fetch. Typing uses no GitHub requests."
-                }}
-              </p>
+              <vq-input
+                id="github-username"
+                label="GitHub username"
+                [value]="draft"
+                (valueChange)="draft = $event"
+                autocomplete="off"
+                [limit]="39"
+                [invalid]="!!draft.trim() && !valid"
+                errorText="Enter a valid GitHub username (letters, numbers, single hyphens)."
+                hint="Press Load to fetch. Typing uses no GitHub requests."
+              />
+              <vq-button
+                class="form-action"
+                type="submit"
+                shape="pill"
+                [block]="true"
+                [disabled]="!valid"
+              >
+                Load
+              </vq-button>
             </form>
             <fieldset>
               <legend class="notebook-label">Card theme</legend>
@@ -167,29 +239,25 @@ export function fieldsFor(card: CardId) {
             </fieldset>
             <div class="grid grid-cols-2 gap-3">
               @for (key of colors; track key) {
-                <div>
-                  <label class="notebook-label" [for]="'override-' + key">{{
-                    key === "bg" ? "Background" : "Accent"
-                  }}</label>
-                  <input
-                    #color
-                    class="notebook-field w-full"
-                    [id]="'override-' + key"
-                    [value]="drafts[key]"
-                    (input)="colorChange(key, color.value)"
-                    maxlength="7"
-                    placeholder="#B87A5A"
-                    [attr.aria-invalid]="invalidColor(key)"
-                    [attr.aria-describedby]="invalidColor(key) ? key + '-error' : null"
-                  />
-                  @if (invalidColor(key)) {
-                    <p [id]="key + '-error'" class="text-xs">Use a 6-digit hex value.</p>
-                  }
-                </div>
+                <vq-input
+                  [id]="'override-' + key"
+                  [label]="key === 'bg' ? 'Background' : 'Accent'"
+                  [value]="drafts[key]"
+                  (valueChange)="colorChange(key, $event)"
+                  [limit]="7"
+                  placeholder="#B87A5A"
+                  [invalid]="invalidColor(key)"
+                  errorText="Use a 6-digit hex value."
+                />
               }
             </div>
+          </section>
+          <section class="p-4 space-y-4" aria-label="Card options">
             @if (selected(); as c) {
-              <h3 class="notebook-kicker">{{ c.card }} card options</h3>
+              <div>
+                <h2>{{ cardLabel(c.card) }} options</h2>
+                <p class="text-sm text-warm-grey">Customize the selected card.</p>
+              </div>
               @for (field of fields(); track field.key) {
                 @if (field.options.length) {
                   <vq-select
@@ -198,77 +266,40 @@ export function fieldsFor(card: CardId) {
                     [value]="c.params[field.key] ?? field.fallback"
                     (valueChange)="change(c, field.key, $event)"
                   />
-                } @else {
+                } @else if (field.numeric && !field.arbitraryFraction) {
+                  <vq-number
+                    [id]="'param-' + field.key"
+                    [label]="field.label"
+                    [value]="numericValue(c, field.key, field.fallback)"
+                    [step]="1"
+                    (valueChange)="change(c, field.key, $event === null ? '' : $event.toString())"
+                  />
+                } @else if (field.arbitraryFraction) {
+                  <!-- 0.3.3 VqNumber accepts a numeric step only; keep arbitrary fractions lossless. -->
                   <label class="block capitalize"
                     >{{ field.label }}
                     <input
                       #param
                       class="notebook-field w-full"
                       [id]="'param-' + field.key"
-                      [type]="field.numeric ? 'number' : 'text'"
+                      type="number"
                       step="any"
                       [value]="c.params[field.key] ?? field.fallback"
                       (input)="change(c, field.key, param.value)"
-                  /></label>
+                    />
+                  </label>
+                } @else {
+                  <vq-input
+                    [id]="'param-' + field.key"
+                    [label]="field.label"
+                    [value]="c.params[field.key] ?? field.fallback"
+                    (valueChange)="change(c, field.key, $event)"
+                  />
                 }
               }
-            }
-          </section>
-          <section class="p-4 space-y-3">
-            <h2>Pack cards</h2>
-            <label for="add-card" class="notebook-label">Add a card to the pack</label>
-            <select
-              #add
-              id="add-card"
-              class="notebook-field w-full"
-              (change)="addCard(add.value); add.value = ''"
-            >
-              <option disabled selected value="">Add a card…</option>
-              @for (id of ids; track id) {
-                <option [value]="id">{{ id }}</option>
-              }
-            </select>
-            @for (c of s.cards; track c.uid) {
-              <div
-                class="pack-row rounded-lg border border-line"
-                [class.bg-blush]="s.selectedUid === c.uid"
-              >
-                <button
-                  class="min-w-0 break-words text-left px-2 text-sm"
-                  [attr.aria-pressed]="s.selectedUid === c.uid"
-                  (click)="s.setSelectedUid(c.uid)"
-                >
-                  {{ c.card }}
-                </button>
-                <button
-                  [attr.aria-label]="'Move ' + c.card + ' up'"
-                  [disabled]="$first"
-                  (click)="move(c.uid, -1)"
-                >
-                  ↑
-                </button>
-                <button
-                  [attr.aria-label]="'Move ' + c.card + ' down'"
-                  [disabled]="$last"
-                  (click)="move(c.uid, 1)"
-                >
-                  ↓
-                </button>
-                <button [attr.aria-label]="'Remove ' + c.card" (click)="remove(c.uid)">×</button>
-              </div>
-            } @empty {
-              <p>Add a card to start your pack.</p>
-            }
-            @if (removed; as item) {
-              <div role="status" class="row">
-                {{ item.card.card }} removed
-                <button
-                  class="notebook-btn"
-                  (click)="s.restoreCard(item.card, item.index); removed = null"
-                >
-                  Undo
-                </button>
-              </div>
+            } @else {
+              <h2>Card options</h2>
+              <p class="text-sm">Choose a card from your pack to customize it.</p>
             }
           </section>
           <section class="p-4 space-y-3">
@@ -286,13 +317,14 @@ export function fieldsFor(card: CardId) {
               }
             </div>
             <sigil-code [code]="snippet()" label="Embed snippet" />
-            <button
-              class="notebook-btn notebook-btn--secondary w-full"
+            <vq-button
+              shape="pill"
+              variant="outline"
+              [block]="true"
               [disabled]="!file()"
-              (click)="save()"
+              (pressed)="save()"
+              >Download snippet</vq-button
             >
-              Download snippet
-            </button>
             @if (!configured) {
               <p class="text-sm">
                 These URLs use a placeholder host. Set
@@ -331,6 +363,8 @@ export function fieldsFor(card: CardId) {
 export class StudioPage {
   state = pack;
   ids = CARD_IDS;
+  cardOptions = CARD_IDS.map((id) => ({ id, label: this.cardLabel(id) }));
+  candidateCard = signal("");
   themes = Object.values(BUILTIN_THEMES);
   colors = ["accent", "bg"] as const;
   formats = [
@@ -400,6 +434,7 @@ export class StudioPage {
     this.draft = pack().user;
     this.drafts = { accent: "", bg: "" };
     this.removed = null;
+    this.candidateCard.set("");
   }
   normalized(value: string) {
     return value.trim().replace(/^#?/, "#");
@@ -416,8 +451,20 @@ export class StudioPage {
   change(c: PackCard, key: string, value: string) {
     pack().updateParams(c.uid, { [key]: value });
   }
+  cardLabel(id: string) {
+    return id
+      .split("-")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ");
+  }
+  numericValue(c: PackCard, key: string, fallback: string): number | null {
+    const raw = c.params[key] ?? fallback;
+    return raw === "" || !Number.isFinite(Number(raw)) ? null : Number(raw);
+  }
   addCard(id: string) {
-    if (id) pack().addCard(id as CardId);
+    if (!this.ids.includes(id as CardId)) return;
+    pack().addCard(id as CardId);
+    this.candidateCard.set("");
   }
   move(uid: string, direction: -1 | 1) {
     const current = pack();

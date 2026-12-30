@@ -106,13 +106,27 @@ try {
   await button("Load").click();
   await page.getByText(/No GitHub user named/).waitFor();
   const add = page.locator("#add-card");
-  const ids = await add
-    .locator("option")
-    .evaluateAll((nodes) => nodes.map((n) => n.value).filter(Boolean));
+  const addButton = button("Add card to pack");
+  assert.equal(await addButton.isDisabled(), true);
+  await add.locator(".vq-trigger").click();
+  const options = add.locator(".vq-option");
+  await options.nth(30).waitFor();
+  const labels = (await options.allTextContents()).map((label) => label.trim());
+  const ids = labels.map((label) => label.toLowerCase().replaceAll(" ", "-"));
   assert.equal(ids.length, 31);
+  await add.locator("input[type=search]").fill("stars");
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll("#add-card .vq-option")].every((item) =>
+      item.textContent.toLowerCase().includes("stars"),
+    ),
+  );
+  assert.ok((await options.count()) > 0 && (await options.count()) < 31);
+  await page.keyboard.press("Escape");
+  await add.locator(".vq-panel").waitFor({ state: "hidden" });
+  assert.equal(await addButton.isDisabled(), true);
   const saved = () =>
     page.evaluate(() => JSON.parse(localStorage.getItem("sigil-studio-state")).state);
-  await page.locator("#param-text").fill("123abc");
+  await page.locator("#param-text input").fill("123abc");
   await page.locator("pre").filter({ hasText: "text=123abc" }).waitFor();
   assert.match(
     decodeURIComponent(await page.locator("sigil-preview img").first().getAttribute("src")),
@@ -134,6 +148,24 @@ try {
         box && box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight
       );
     });
+    const contrast = await panel.locator(".vq-option[aria-pressed=true]").evaluate((el) => {
+      const luminance = (rgb) => {
+        const channels = rgb
+          .match(/[\d.]+/g)
+          .slice(0, 3)
+          .map((v) => Number(v) / 255);
+        const linear = channels.map((v) =>
+          v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4,
+        );
+        return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
+      };
+      const style = getComputedStyle(el);
+      const values = [luminance(style.color), luminance(style.backgroundColor)].sort(
+        (a, b) => b - a,
+      );
+      return (values[0] + 0.05) / (values[1] + 0.05);
+    });
+    assert.ok(contrast >= 4.5, "selected option contrast " + contrast);
     await page.keyboard.press("Escape");
     await panel.waitFor({ state: "hidden" });
   }
@@ -141,7 +173,7 @@ try {
   await page.locator(":popover-open").getByText("Disabled", { exact: true }).click();
   assert.equal((await saved()).cards[0].params.show_rank, "0");
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator("#override-accent").fill("aabbcc");
+  await page.locator("#override-accent input").fill("aabbcc");
   // The signal changes during the click, before Angular paints the new snippet.
   // Wait for both the active control and its output before sampling the expected bytes.
   const formats = [
@@ -229,7 +261,11 @@ try {
   assert.deepEqual((await saved()).cards, []);
   await page.getByText("No cards in this pack").waitFor();
   for (const id of ids) {
-    await add.selectOption(id);
+    await add.locator(".vq-trigger").click();
+    await options
+      .filter({ hasText: new RegExp("^\\s*" + labels[ids.indexOf(id)] + "\\s*$") })
+      .click();
+    await addButton.click();
     await button("Remove " + id).waitFor();
   }
   assert.deepEqual(
