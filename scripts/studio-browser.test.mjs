@@ -118,8 +118,7 @@ try {
   await button("Load").click();
   await page.getByText(/No GitHub user named/).waitFor();
   const add = page.locator("#add-card");
-  const addButton = button("Add card to pack");
-  assert.equal(await addButton.isDisabled(), true);
+  assert.equal(await button("Add card to pack").count(), 0);
   await add.locator(".vq-trigger").click();
   const options = add.locator(".vq-option");
   await options.nth(30).waitFor();
@@ -132,7 +131,7 @@ try {
     assert.equal(await existing.isDisabled(), true);
     await existing.evaluate((el) => el.click());
   }
-  assert.equal(await addButton.isDisabled(), true);
+  assert.equal(await button("Add card to pack").count(), 0);
   const ids = labels.map((label) => label.toLowerCase().replaceAll(" ", "-"));
   assert.equal(ids.length, 31);
   await add.locator("input[type=search]").fill("stars");
@@ -144,7 +143,7 @@ try {
   assert.ok((await options.count()) > 0 && (await options.count()) < 31);
   await page.keyboard.press("Escape");
   await add.locator(".vq-panel").waitFor({ state: "hidden" });
-  assert.equal(await addButton.isDisabled(), true);
+  assert.equal(await button("Add card to pack").count(), 0);
   const saved = () =>
     page.evaluate(() => JSON.parse(localStorage.getItem("sigil-studio-state")).state);
   await page.locator("#param-text input").fill("123abc");
@@ -383,20 +382,25 @@ try {
   await page.getByText("No cards in this pack").waitFor();
   for (const id of ids) {
     await add.locator(".vq-trigger").click();
-    await options
-      .filter({ hasText: new RegExp("^\\s*" + labels[ids.indexOf(id)] + "\\s*$") })
-      .click();
+    const option = options.filter({
+      hasText: new RegExp("^\\s*" + labels[ids.indexOf(id)] + "\\s*$"),
+    });
+    await option.and(page.locator("button:not(:disabled)")).waitFor();
     if (id === ids[0]) {
-      // evaluate() deliberately bypasses Playwright's click actionability checks
-      // for the same-task duplicate regression. Wait for Angular to enable Add first.
-      await addButton.and(page.locator("button:not(:disabled)")).waitFor();
-      await addButton.evaluate((el) => {
+      // Same-task double selection must still produce one card.
+      await option.evaluate((el) => {
         el.click();
         el.click();
       });
+    } else if (id === ids[1]) {
+      await add.locator("input[type=search]").fill(labels[ids.indexOf(id)]);
+      await option.waitFor();
+      await add.locator("input[type=search]").press("Enter");
     } else {
-      await addButton.click();
+      await option.click();
     }
+    await add.locator(".vq-panel").waitFor({ state: "hidden" });
+    await add.locator(".vq-trigger").filter({ hasText: "Choose from 31 cards" }).waitFor();
     await button("Remove " + id).waitFor();
     assert.equal((await cardOrder()).filter((entry) => entry === id).length, 1);
   }
@@ -414,7 +418,7 @@ try {
   assert.equal(await add.locator(".vq-option:disabled").count(), 31);
   await page.keyboard.press("Escape");
   await add.locator(".vq-panel").waitFor({ state: "hidden" });
-  assert.equal(await addButton.isDisabled(), true);
+  assert.equal(await button("Add card to pack").count(), 0);
   assert.deepEqual(
     await page
       .locator(".preview-tile")

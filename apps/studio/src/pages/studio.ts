@@ -93,7 +93,7 @@ export function fieldsFor(card: CardId) {
           <section class="p-4 space-y-3" aria-label="Pack cards">
             <div class="row">
               <h2>Pack cards</h2>
-              <span class="notebook-chip">{{ s.cards.length }} cards</span>
+              <span class="notebook-chip" aria-live="polite">{{ s.cards.length }} cards</span>
             </div>
             <a
               class="notebook-btn notebook-btn--secondary w-full lg:hidden"
@@ -103,27 +103,20 @@ export function fieldsFor(card: CardId) {
             >
             <div class="rounded-lg border border-line-strong bg-parchment p-3 space-y-3">
               <vq-select
+                #chooser
                 id="add-card"
-                label="Choose a card"
+                label="Add a card"
                 placeholder="Choose from 31 cards…"
                 [options]="cardOptions()"
                 [searchable]="true"
-                [required]="true"
                 searchPlaceholder="Search cards"
-                [value]="candidateCard()"
-                (valueChange)="candidateCard.set($event)"
+                [value]="''"
+                (valueChange)="addCard($event, chooser)"
               />
-              <vq-button
-                shape="pill"
-                [block]="true"
-                [disabled]="!canAddCard()"
-                (pressed)="addCard(candidateCard())"
-                >Add card to pack</vq-button
-              >
             </div>
             <p class="text-sm text-warm-grey">
-              Added cards are unavailable. Remove a card to add it again. Select a card below to
-              edit its options.
+              Choose a card to add it instantly. Added cards are unavailable; select a card below
+              to edit its options.
             </p>
             @for (c of s.cards; track c.uid) {
               <div
@@ -415,7 +408,6 @@ export class StudioPage {
     }
     return card.card === "skyline" || card.card === "banner";
   }
-  candidateCard = signal("");
   usedCards = computed(() => new Set(pack().cards.map((card) => card.card)));
   cardOptions = computed(() =>
     CARD_IDS.map((id) => ({
@@ -424,10 +416,6 @@ export class StudioPage {
       disabled: this.isAdded(id),
     })),
   );
-  canAddCard = computed(() => {
-    const id = this.candidateCard() as CardId;
-    return this.ids.includes(id) && !this.isAdded(id);
-  });
   themes = Object.values(BUILTIN_THEMES);
   colors = ["accent", "bg"] as const;
   formats = [
@@ -497,7 +485,6 @@ export class StudioPage {
     this.draft = pack().user;
     this.drafts = { accent: "", bg: "" };
     this.removed = null;
-    this.candidateCard.set("");
   }
   normalized(value: string) {
     return value.trim().replace(/^#?/, "#");
@@ -533,10 +520,14 @@ export class StudioPage {
     pack().restoreCard(item.card, item.index);
     this.removed = null;
   }
-  addCard(id: string) {
-    if (!this.ids.includes(id as CardId) || this.isAdded(id as CardId)) return;
-    pack().addCard(id as CardId);
-    this.candidateCard.set("");
+  addCard(id: string, chooser: VqSelect) {
+    if (!id) return;
+    if (this.ids.includes(id as CardId) && !this.isAdded(id as CardId)) {
+      pack().addCard(id as CardId);
+    }
+    // Reset the chooser's public model after the one-shot action so the user
+    // can add another card without clearing a selected value first.
+    chooser.value.set("");
   }
   move(uid: string, direction: -1 | 1) {
     const current = pack();
