@@ -1,5 +1,5 @@
 import { Component, computed, signal } from "@angular/core";
-import { VqSelect, VqInput, VqNumber, VqButton, VqDialog } from "velqora-ui";
+import { VqSelect, VqInput, VqNumber, VqButton, VqDialog, VqColor } from "velqora-ui";
 import {
   BUILTIN_THEMES,
   CARD_IDS,
@@ -60,7 +60,7 @@ export function fieldsFor(card: CardId) {
 }
 
 @Component({
-  imports: [VqSelect, VqInput, VqNumber, VqButton, VqDialog, Preview, CodeBlock],
+  imports: [VqSelect, VqInput, VqNumber, VqButton, VqDialog, VqColor, Preview, CodeBlock],
   template: ` @let s = state();
     <div class="page">
       <div class="row border-b border-line pb-6 mb-6">
@@ -243,20 +243,31 @@ export function fieldsFor(card: CardId) {
                 }
               </div>
             </fieldset>
-            <div class="grid grid-cols-2 gap-3">
-              @for (key of colors; track key) {
-                <vq-input
-                  [id]="'override-' + key"
-                  [label]="key === 'bg' ? 'Background' : 'Accent'"
-                  [value]="drafts[key]"
-                  (valueChange)="colorChange(key, $event)"
-                  [limit]="7"
-                  placeholder="#B87A5A"
-                  [invalid]="invalidColor(key)"
-                  errorText="Use a 6-digit hex value."
-                />
-              }
-            </div>
+            <fieldset>
+              <legend class="notebook-label">Card colors</legend>
+              <div class="grid grid-cols-2 gap-3">
+                @for (key of colors; track key) {
+                  <div class="min-w-0 space-y-1">
+                    <vq-color
+                      [id]="'override-' + key"
+                      [label]="key === 'bg' ? 'Background' : 'Accent'"
+                      [value]="theme().colors[key]"
+                      (valueChange)="colorChange(key, $event)"
+                    />
+                    <span class="block font-mono text-xs text-warm-grey">{{ theme().colors[key] }}</span>
+                    <vq-button
+                      variant="quiet"
+                      shape="pill"
+                      [block]="true"
+                      [ariaLabel]="key === 'bg' ? 'Reset background color' : 'Reset accent color'"
+                      [disabled]="!overrides()[key]"
+                      (pressed)="clearColor(key)"
+                      >Theme default</vq-button
+                    >
+                  </div>
+                }
+              </div>
+            </fieldset>
           </section>
           <section class="p-4 space-y-4" aria-label="Card options">
             @if (selected(); as c) {
@@ -425,7 +436,6 @@ export class StudioPage {
   ] as const;
   configured = ENV.HAS_RENDER_API;
   draft = pack().user;
-  drafts = { accent: pack().overrides.accent ?? "", bg: pack().overrides.bg ?? "" };
   selected = computed(() => pack().cards.find((c) => c.uid === pack().selectedUid));
   selectedKind = computed(() => this.selected()?.card);
   fields = computed(() => {
@@ -483,20 +493,13 @@ export class StudioPage {
     this.error.set("");
     pack().reset();
     this.draft = pack().user;
-    this.drafts = { accent: "", bg: "" };
     this.removed = null;
   }
-  normalized(value: string) {
-    return value.trim().replace(/^#?/, "#");
-  }
-  invalidColor(key: "bg" | "accent") {
-    const value = this.drafts[key];
-    return !!value.trim() && !HEX_RE.test(this.normalized(value));
-  }
   colorChange(key: "bg" | "accent", value: string) {
-    this.drafts[key] = value;
-    if (!this.invalidColor(key))
-      pack().setOverride(key, value.trim() ? this.normalized(value) : null);
+    if (HEX_RE.test(value)) pack().setOverride(key, value);
+  }
+  clearColor(key: "bg" | "accent") {
+    pack().setOverride(key, null);
   }
   change(c: PackCard, key: string, value: string) {
     pack().updateParams(c.uid, { [key]: value });

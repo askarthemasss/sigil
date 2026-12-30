@@ -193,7 +193,25 @@ try {
   await page.locator(":popover-open").getByText("Disabled", { exact: true }).click();
   assert.equal((await saved()).cards[0].params.show_rank, "0");
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator("#override-accent input").fill("aabbcc");
+  const accent = page.locator("#override-accent input[type=color]");
+  const background = page.locator("#override-bg input[type=color]");
+  const defaultBackground = await background.inputValue();
+  await accent.fill("#aabbcc");
+  await page.waitForFunction(() => {
+    const state = JSON.parse(localStorage.getItem("sigil-studio-state")).state;
+    return state.overrides.accent === "#aabbcc";
+  });
+  await background.fill("#123456");
+  await page.waitForFunction(() => {
+    const state = JSON.parse(localStorage.getItem("sigil-studio-state")).state;
+    return state.overrides.bg === "#123456";
+  });
+  await button("Reset background color").click();
+  await page.waitForFunction((hex) => {
+    const state = JSON.parse(localStorage.getItem("sigil-studio-state")).state;
+    return state.overrides.bg === undefined &&
+      document.querySelector("#override-bg input").value === hex;
+  }, defaultBackground);
   // The signal changes during the click, before Angular paints the new snippet.
   // Wait for both the active control and its output before sampling the expected bytes.
   const formats = [
