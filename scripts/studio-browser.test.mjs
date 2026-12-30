@@ -387,6 +387,9 @@ try {
       .filter({ hasText: new RegExp("^\\s*" + labels[ids.indexOf(id)] + "\\s*$") })
       .click();
     if (id === ids[0]) {
+      // evaluate() deliberately bypasses Playwright's click actionability checks
+      // for the same-task duplicate regression. Wait for Angular to enable Add first.
+      await addButton.and(page.locator("button:not(:disabled)")).waitFor();
       await addButton.evaluate((el) => {
         el.click();
         el.click();
