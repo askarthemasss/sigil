@@ -96,7 +96,7 @@ This catalogue covers 14 documented username-only public operations, not authent
 | Area          | Stack                                                                                         |
 | ------------- | --------------------------------------------------------------------------------------------- |
 | Monorepo      | pnpm 9 workspaces, TypeScript 5 in strict mode                                                |
-| Studio        | React 19, Vite 8, Tailwind CSS 4, React Router 6, TanStack Query 5, Zustand 5, Sonner, Lucide |
+| Studio        | Angular 22.3, Angular Router, signals, Velqora UI 0.3.3, RxJS 7.8, Vite 8, Tailwind CSS 4 |
 | Core          | Framework-free TypeScript, Zod schemas, tsup/esbuild output                                   |
 | Render API    | Hono 4 on Cloudflare Workers, Wrangler 4, Cloudflare Cache API, GitHub GraphQL                |
 | GitHub Action | Node 20 action with a committed esbuild bundle                                                |
@@ -109,8 +109,8 @@ This catalogue covers 14 documented username-only public operations, not authent
 ```mermaid
 flowchart TB
   CI["GitHub Actions · typecheck, test, theme and SVG checks"] --> Pages["Cloudflare Pages · live static studio"]
-  Pages --> Studio["React studio · local SVG previews"]
-  Pages --> Explorer["React API explorer · /explorer"]
+  Pages --> Studio["Angular studio · local SVG previews"]
+  Pages --> Explorer["Angular API explorer · /explorer"]
   Explorer -->|"one explicit GET"| REST
   CI --> Mirror["Vercel · independent static mirror"]
   Mirror --> Studio
@@ -137,6 +137,16 @@ flowchart TB
   Studio -.->|"VITE_RENDER_API_URL configured"| API
 ```
 
+### Studio internals
+
+Angular Router loads the workbench, themes, Explorer and docs on demand. Each navigation updates the same metadata that the static build reads from `seo-routes.json`. Vite bundles the browser app after Angular checks the templates with `ngc`. The entry point loads the Angular compiler before loading the application and its partially compiled libraries.
+
+A signal holds the pack in memory. Studio reads and writes the original `sigil-studio-state` envelope with version 0, preserving card order, instance IDs, selection, parameters, color overrides and export format. The separate `color-scheme` preference follows changes in other tabs. Card options use the core schemas and Velqora selects. The preview renders SVG locally in an image. The export panel generates Markdown, HTML or URLs from the same pack.
+
+Typing a username only edits a draft. **Load** starts a fetch and cancels a superseded lookup. The Explorer tracks its own request and rate-limit cooldown. Both use fixture responses in the browser checks.
+
+Run `pnpm --filter @sigil/studio preview --host 127.0.0.1 --port 4178` after building, then run `node scripts/studio-browser.test.mjs` and `node scripts/explorer-browser.test.mjs` from the repository root. Set `CHROMIUM_PATH` to use a system Chromium executable.
+
 ### How a card request flows
 
 1. A README embeds `GET /c/:kind/:username?theme=obsidian`.
@@ -153,7 +163,7 @@ The studio uses the same core package for previews, so the card you see locally 
 ```text
 .
 ├── apps/
-│   ├── studio/              React SPA: landing, studio, themes, docs
+│   ├── studio/              Angular SPA: landing, studio, themes, explorer, docs
 │   └── render/              Hono + Cloudflare Worker render API
 ├── packages/
 │   ├── core/                Types, schemas, themes, stats, GitHub queries, thirty-one SVG renderers
@@ -170,7 +180,7 @@ The studio uses the same core package for previews, so the card you see locally 
 
 ### Prerequisites
 
-- **Node.js 20.19+** (CI uses Node 20; Node 22 LTS also works)
+- **Node.js 24.15+** on the Node 24 LTS line (CI uses Node 24). Angular 22.3 also supports Node 22.22.3+ on the Node 22 line.
 - **pnpm 9+** — run `corepack enable` once, or install pnpm from [pnpm.io](https://pnpm.io/installation)
 - Git
 
@@ -265,7 +275,7 @@ CI also rebuilds `packages/action`, checks that its tracked bundle matches the b
 
 Primary: [https://sigil-cvt.pages.dev](https://sigil-cvt.pages.dev).
 
-The studio build generates initial HTML metadata for the four public pages, a real static 404 document with `noindex`, [robots.txt](https://sigil-cvt.pages.dev/robots.txt) and [sitemap.xml](https://sigil-cvt.pages.dev/sitemap.xml). The canonical home contains Google Search Console ownership verification; submit the sitemap once ownership is verified. Search engines decide indexing. The free static Pages project `sigil` is Git-connected to this repository; it builds only the studio, not the render Worker. Production builds run on `main`; preview builds are disabled to conserve free build quota. No new secrets or backend resources are needed.
+The studio build generates initial HTML metadata for all five public pages, a real static 404 document with `noindex`, [robots.txt](https://sigil-cvt.pages.dev/robots.txt) and [sitemap.xml](https://sigil-cvt.pages.dev/sitemap.xml). The canonical home contains Google Search Console ownership verification; submit the sitemap once ownership is verified. Search engines decide indexing. The free static Pages project `sigil` is Git-connected to this repository; it builds only the studio, not the render Worker. Production builds run on `main`; preview builds are disabled to conserve free build quota. No new secrets or backend resources are needed.
 
 | Cloudflare Pages setting | Value                                                                      |
 | ------------------------ | -------------------------------------------------------------------------- |
@@ -285,7 +295,7 @@ Initial production deployment [fb266d92](https://fb266d92.sigil-cvt.pages.dev) a
 
 | Workflow / job                                                                    | Trigger                                   | Behavior                                                                                                                                                                                                                   |
 | --------------------------------------------------------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [CI](.github/workflows/ci.yml) — `Typecheck · Lint · Test · Build`                | Push `main`; PR to `main` or `rewrite/**` | Frozen pnpm install (Node 20), typecheck, lint, core/Worker/Studio/Action tests, builds, docs, Action bundle drift, theme and SVG budgets. PR-only cancellation and 20-minute timeout; read-only contents; pinned actions. |
+| [CI](.github/workflows/ci.yml) — `Typecheck · Lint · Test · Build`                | Push `main`; PR to `main` or `rewrite/**` | Frozen pnpm install (Node 24), typecheck, lint, core/Worker/Studio/Action tests, builds, docs, Action bundle drift, theme and SVG budgets. PR-only cancellation and 20-minute timeout; read-only contents; pinned actions. |
 | [Deploy](.github/workflows/deploy.yml) — `Deploy Cloudflare Worker (apps/render)` | Push `main`                               | Builds core; actual Worker deployment requires configured `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Not active for this static-only hosting setup.                                                               |
 | [Deploy](.github/workflows/deploy.yml) — `Deploy Studio to Vercel (apps/studio)`  | Push `main`                               | Builds core and studio; actual deploy requires configured `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`. Conditional job; existing Vercel Git integration is used for normal mirror updates. No manual deployment requested.                                                         |
 
