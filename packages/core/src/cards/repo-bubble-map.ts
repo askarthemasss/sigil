@@ -1,6 +1,6 @@
 import type { CardRenderer } from "../types.js";
 import type { RepoBubbleMapParams } from "../params.js";
-import { openChart, unavailable, footnote, axisLine, truncate, safeColor } from "./chart-helpers.js";
+import { openChart, unavailable, footnote, axisLine, safeColor, fitLabel } from "./chart-helpers.js";
 import { escapeXml } from "../svg/escape.js";
 export const renderRepoBubbleMap: CardRenderer<RepoBubbleMapParams> = (input) => {
   const { snapshot, theme, now } = input;
@@ -18,7 +18,11 @@ export const renderRepoBubbleMap: CardRenderer<RepoBubbleMapParams> = (input) =>
     const y = baseY - activity * (baseY - topY);
     const rad = 4 + Math.sqrt(r.stars / maxStars) * 12;
     b.raw(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad.toFixed(1)}" fill="${escapeXml(safeColor(r.language?.color, theme.colors.accent))}" fill-opacity="0.7"><title>${escapeXml(r.nameWithOwner)} — ${ages[i]!.toFixed(1)}y old, pushed ${Math.round(idle[i]!)}d ago, ${r.stars} stars</title></circle>`);
-    if (r.stars === maxStars) b.text({ x: x + rad + 3, y: y + 3, content: truncate(r.nameWithOwner.split("/")[1] ?? "", 18), fontSize: 9, fill: theme.colors.textMuted });
+    if (r.stars === maxStars) {
+      const label = fitLabel(r.nameWithOwner.split("/")[1] ?? "", 110, 9);
+      const flip = x + rad + 115 > 471;
+      b.text({ x: flip ? x - rad - 3 : x + rad + 3, y: y + 3, content: label, fontSize: 9, fill: theme.colors.textMuted, anchor: flip ? "end" : "start" });
+    }
   });
   b.text({ x: x1, y: baseY + 16, content: "repo age →", fontSize: 9, fill: theme.colors.textMuted, anchor: "end" });
   b.text({ x: x0 - 6, y: topY, content: "active", fontSize: 9, fill: theme.colors.textMuted, anchor: "end" });

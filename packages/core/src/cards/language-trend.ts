@@ -1,6 +1,6 @@
 import type { CardRenderer } from "../types.js";
 import type { LanguageTrendParams } from "../params.js";
-import { openChart, unavailable, palette, footnote, axisLine, safeColor } from "./chart-helpers.js";
+import { openChart, unavailable, palette, footnote, axisLine, safeColor, fitLabel } from "./chart-helpers.js";
 import { escapeXml } from "../svg/escape.js";
 
 export const renderLanguageTrend: CardRenderer<LanguageTrendParams> = (input) => {
@@ -32,10 +32,10 @@ export const renderLanguageTrend: CardRenderer<LanguageTrendParams> = (input) =>
     b.raw(`<polygon points="${[...tops, ...bottoms].join(" ")}" fill="${escapeXml(safeColor(info.color, colors[li % colors.length]!))}" fill-opacity="0.75"><title>${escapeXml(name)}</title></polygon>`);
   });
   axisLine(b, theme, x0, baseY, x1);
-  data.forEach((q, i) => b.text({ x: x(i), y: baseY + 16, content: q.quarter, fontSize: 8, fill: theme.colors.textMuted, anchor: "middle" }));
+  data.forEach((q, i) => b.text({ x: x(i), y: baseY + 16, content: fitLabel(q.quarter, Math.max(34, 422 / Math.max(data.length, 1)), 9), fontSize: 9, fill: theme.colors.textMuted, anchor: "middle" }));
   langs.forEach(([name, info], i) => {
     b.rect({ x: 40 + i * 88, y: 46, width: 10, height: 10, rx: 2, fill: safeColor(info.color, colors[i % colors.length]!) });
-    b.text({ x: 54 + i * 88, y: 55, content: name, fontSize: 10, fill: theme.colors.textMuted });
+    b.text({ x: 54 + i * 88, y: 55, content: fitLabel(name, 70, 10), fontSize: 10, fill: theme.colors.textMuted });
   });
   footnote(b, theme, "Approximation: top-repo language bytes bucketed by last-pushed quarter");
   return b.build();
