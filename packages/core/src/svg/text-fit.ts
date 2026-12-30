@@ -52,8 +52,11 @@ export function wrapText(
   let line = "";
   for (const word of words) {
     const next = line ? `${line} ${word}` : word;
-    if (estimateTextWidth(next, fontSize, fontWeight) <= maxWidth || !line) {
+    if (estimateTextWidth(next, fontSize, fontWeight) <= maxWidth) {
       line = next;
+    } else if (!line) {
+      // Single oversized word: fit it before it can be emitted as a line.
+      line = fitText(word, maxWidth, fontSize, fontWeight);
     } else {
       lines.push(line);
       line = word;

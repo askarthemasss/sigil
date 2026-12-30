@@ -132,4 +132,12 @@ describe("card layout with long text and large numbers", () => {
     expect(svg).toContain('x="424"');
     expect(svg).not.toContain("Issues (public total)");
   });
+
+  it("wrapText fits a single oversized word on every line", () => {
+    const lines = wrapText(`https://example.com/${"a".repeat(85)} developer`, 447, 12, 2);
+    expect(lines.length).toBeGreaterThan(0);
+    for (const line of lines) {
+      expect(estimateTextWidth(line, 12)).toBeLessThanOrEqual(447);
+    }
+  });
 });
