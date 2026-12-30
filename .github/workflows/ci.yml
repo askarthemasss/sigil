@@ -30,7 +30,7 @@ jobs:
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 20
+          node-version: 24
           cache: pnpm
 
       - name: Install dependencies
@@ -54,7 +54,7 @@ jobs:
       - name: Build studio
         run: pnpm --filter @sigil/studio build
 
-      - name: Browser fixture smoke test (explorer)
+      - name: Chromium route, Studio and Explorer regression tests
         run: |
           pnpm exec playwright install --with-deps chromium
           pnpm --filter @sigil/studio preview --host 127.0.0.1 --port 4178 > /tmp/sigil-preview.log 2>&1 &
@@ -63,6 +63,7 @@ jobs:
           for attempt in {1..30}; do curl -fsS http://127.0.0.1:4178/explorer > /dev/null && break; sleep 1; done
           curl -fsS http://127.0.0.1:4178/explorer > /dev/null
           node scripts/explorer-browser.test.mjs
+          node scripts/studio-browser.test.mjs
 
       - name: Build action
         run: pnpm --filter @sigil/action build

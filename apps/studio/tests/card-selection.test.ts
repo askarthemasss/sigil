@@ -1,8 +1,7 @@
-import React from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { getDemoSnapshot } from "../src/services/snapshot-service.js";
 import { expect, it } from "vitest";
 import { resolveTheme, type GithubSnapshot } from "@sigil/core";
-import { CardPreview } from "../src/components/studio/CardPreview.js";
+import { renderPreview } from "../src/lib/preview.js";
 import type { PackCard } from "../src/types.js";
 
 const snapshot = {
@@ -24,7 +23,7 @@ const snapshot = {
 } as unknown as GithubSnapshot;
 const theme = resolveTheme("obsidian");
 function preview(card: PackCard) {
-  return renderToStaticMarkup(React.createElement(CardPreview, { card, snapshot, theme }));
+  return renderPreview({ card, snapshot, theme });
 }
 
 it("the Studio preview does not substitute explicit unavailable repository and year selections", () => {
@@ -47,4 +46,13 @@ it("uses the same validation contract as the Worker instead of raw invalid param
       params: { size_weight: "0", count_weight: "0" },
     }),
   ).toContain("Invalid card parameters");
+});
+
+it("applies the validated card text color to the preview like the Worker", () => {
+  const svg = renderPreview({
+    snapshot: getDemoSnapshot("torvalds"),
+    theme,
+    card: { uid: "a", card: "overview", params: { text: "123abc" } },
+  });
+  expect(svg).toContain("#123abc");
 });

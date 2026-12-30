@@ -19,7 +19,7 @@ For questions and open-ended ideas, use [GitHub Discussions](https://github.com/
 
 ### Prerequisites
 
-- **Node.js 20.19+** (CI uses Node 20; Node 22 LTS also works)
+- **Node.js 24.15+** on the Node 24 LTS line (CI uses Node 24). Angular 22.3 also supports Node 22.22.3+ on the Node 22 line.
 - **pnpm 9+** — run `corepack enable` once, or install pnpm from [pnpm.io](https://pnpm.io/installation)
 - Git
 
@@ -59,7 +59,7 @@ pnpm dev
 
 | Path                | Responsibility                                                               |
 | ------------------- | ---------------------------------------------------------------------------- |
-| `apps/studio`       | React SPA: landing, studio, themes, docs, theme toggle                       |
+| `apps/studio`       | Angular SPA: landing, studio, themes, explorer, docs, theme toggle                       |
 | `apps/render`       | Hono + Cloudflare Worker API: cards, snapshots, themes, health, edge cache   |
 | `packages/core`     | Shared types, Zod schemas, themes, stats, GitHub queries, thirty-one SVG renderers |
 | `packages/action`   | GitHub Action that writes static SVG cards                                   |

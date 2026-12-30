@@ -1,4 +1,4 @@
-import { create } from "zustand";
+import { signal } from "@angular/core";
 
 export type UiTheme = "light" | "dark";
 
@@ -36,37 +36,24 @@ function applyTheme(theme: UiTheme) {
   }
 }
 
-interface UiThemeState {
-  theme: UiTheme;
-  setTheme(theme: UiTheme): void;
-  toggleTheme(): void;
+export const uiTheme = signal(readTheme());
+applyTheme(uiTheme());
+export function toggleTheme() {
+  const theme = uiTheme() === "dark" ? "light" : "dark";
+  try {
+    localStorage.setItem(STORAGE_KEY, theme);
+  } catch {
+    /* The current tab still updates. */
+  }
+  applyTheme(theme);
+  uiTheme.set(theme);
 }
-
-const initialTheme = readTheme();
-applyTheme(initialTheme);
-
-export const useUiThemeStore = create<UiThemeState>((set, get) => ({
-  theme: initialTheme,
-  setTheme(theme) {
-    try {
-      localStorage.setItem(STORAGE_KEY, theme);
-    } catch {
-      // Persisting is best-effort; the attribute still updates for this tab.
-    }
-    applyTheme(theme);
-    set({ theme });
-  },
-  toggleTheme() {
-    get().setTheme(get().theme === "dark" ? "light" : "dark");
-  },
-}));
-
 if (typeof window !== "undefined") {
   window.addEventListener("storage", (event) => {
     if (event.key !== STORAGE_KEY) return;
     if (event.newValue !== "light" && event.newValue !== "dark") return;
 
     applyTheme(event.newValue);
-    useUiThemeStore.setState({ theme: event.newValue });
+    uiTheme.set(event.newValue);
   });
 }
