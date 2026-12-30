@@ -43,7 +43,9 @@ export function renderPreview({ card, snapshot, theme }: CardPreviewProps): stri
     }
     return renderer({
       snapshot,
-      theme,
+      theme: parsed.data.text
+        ? { ...theme, colors: { ...theme.colors, text: "#" + parsed.data.text } }
+        : theme,
       params: parsed.data,
       now: new Date(),
     });

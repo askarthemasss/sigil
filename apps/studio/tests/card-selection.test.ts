@@ -1,3 +1,4 @@
+import { getDemoSnapshot } from "../src/services/snapshot-service.js";
 import { expect, it } from "vitest";
 import { resolveTheme, type GithubSnapshot } from "@sigil/core";
 import { renderPreview } from "../src/lib/preview.js";
@@ -45,4 +46,13 @@ it("uses the same validation contract as the Worker instead of raw invalid param
       params: { size_weight: "0", count_weight: "0" },
     }),
   ).toContain("Invalid card parameters");
+});
+
+it("applies the validated card text color to the preview like the Worker", () => {
+  const svg = renderPreview({
+    snapshot: getDemoSnapshot("torvalds"),
+    theme,
+    card: { uid: "a", card: "overview", params: { text: "123abc" } },
+  });
+  expect(svg).toContain("#123abc");
 });
