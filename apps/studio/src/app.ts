@@ -1,4 +1,5 @@
 import { APP_BASE_HREF } from "@angular/common";
+import { VqButton } from "velqora-ui";
 import { Component, inject, ErrorHandler, signal } from "@angular/core";
 import { bootstrapApplication } from "@angular/platform-browser";
 import {
@@ -18,7 +19,7 @@ import "./styles/globals.css";
 const failed = signal(false);
 @Component({
   selector: "sigil-root",
-  imports: [RouterLink, RouterOutlet, RouterLinkActive],
+  imports: [RouterLink, RouterOutlet, RouterLinkActive, VqButton],
   template: ` <div class="flex min-h-screen flex-col bg-cream text-charcoal">
     <a
       href="#main"
@@ -94,7 +95,7 @@ const failed = signal(false);
       @if (failed()) {
         <div role="alert" class="page">
           Something went wrong.
-          <button class="notebook-btn" (click)="reload()">Reload Sigil</button>
+          <vq-button shape="pill" variant="outline" (pressed)="reload()">Reload Sigil</vq-button>
         </div>
       } @else {
         <router-outlet />

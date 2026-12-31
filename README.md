@@ -96,7 +96,7 @@ This catalogue covers 14 documented username-only public operations, not authent
 | Area          | Stack                                                                                         |
 | ------------- | --------------------------------------------------------------------------------------------- |
 | Monorepo      | pnpm 9 workspaces, TypeScript 5 in strict mode                                                |
-| Studio        | Angular 22.3, Angular Router, signals, Velqora UI 0.3.3, RxJS 7.8, Vite 8, Tailwind CSS 4 |
+| Studio        | Angular 22.3, Angular Router, signals, Velqora UI 0.3.4, RxJS 7.8, Vite 8, Tailwind CSS 4 |
 | Core          | Framework-free TypeScript, Zod schemas, tsup/esbuild output                                   |
 | Render API    | Hono 4 on Cloudflare Workers, Wrangler 4, Cloudflare Cache API, GitHub GraphQL                |
 | GitHub Action | Node 20 action with a committed esbuild bundle                                                |

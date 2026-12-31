@@ -1,4 +1,5 @@
 import { Component, Input, signal } from "@angular/core";
+import { VqButton } from "velqora-ui";
 import type { CardPreviewProps } from "../types.js";
 import { renderPreview } from "../lib/preview.js";
 
@@ -39,15 +40,12 @@ export function download(filename: string, content: string, type = "text/plain;c
 }
 @Component({
   selector: "sigil-code",
+  imports: [VqButton],
   template: ` <div class="flex flex-wrap items-center justify-between gap-2 my-2">
       <span class="notebook-kicker">{{ label }}</span>
-      <button
-        class="notebook-btn notebook-btn--secondary"
-        [attr.aria-label]="'Copy ' + label"
-        (click)="copy()"
+      <vq-button shape="pill" variant="outline" [ariaLabel]="'Copy ' + label" (pressed)="copy()"
+        >Copy</vq-button
       >
-        Copy
-      </button>
     </div>
     <span role="status">{{ last() === code ? message() : "" }}</span>
     <pre

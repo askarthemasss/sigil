@@ -44,3 +44,38 @@ it("keeps an intentionally empty pack and falls back for invalid stored handles"
   expect(get().cards.length).toBe(4);
   expect(get().selectedUid).toBe(get().cards[0]?.uid);
 });
+
+it("prevents duplicate additions and duplicate restores without discarding legacy cards", () => {
+  const get = fixture();
+  const initial = get().cards;
+  const selected = get().selectedUid;
+  get().addCard("overview");
+  expect(get().cards).toBe(initial);
+  expect(get().selectedUid).toBe(selected);
+
+  get().addCard("repo");
+  const repo = get().cards.at(-1)!;
+  get().updateParams(repo.uid, { repo: "demo" });
+  const configured = get().cards.at(-1)!;
+  get().addCard("repo");
+  expect(get().cards.filter((card) => card.card === "repo")).toEqual([configured]);
+  get().removeCard(repo.uid);
+  get().restoreCard(configured, 0);
+  expect(get().cards[0]).toEqual(configured);
+  get().restoreCard(configured, 2);
+  expect(get().cards.filter((card) => card.card === "repo")).toEqual([configured]);
+
+  get().removeCard(configured.uid);
+  get().addCard("repo");
+  const replacement = get().cards.at(-1)!;
+  get().restoreCard(configured, 0);
+  expect(get().cards.filter((card) => card.card === "repo")).toEqual([replacement]);
+
+  const legacy = fixture({
+    cards: [configured, { uid: "legacy-repo", card: "repo", params: { repo: "other" } }],
+    selectedUid: configured.uid,
+  });
+  expect(legacy().cards.map((card) => card.params.repo)).toEqual(["demo", "other"]);
+  legacy().addCard("repo");
+  expect(legacy().cards).toHaveLength(2);
+});
